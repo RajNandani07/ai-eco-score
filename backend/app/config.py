@@ -112,6 +112,7 @@ DB_PATH = os.getenv(
     "ECO_DB_PATH",
     os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "eco.db"),
 )
+DB_URL = os.getenv("ECO_DB_URL")
 CORS_ORIGINS = [
     o.strip()
     for o in os.getenv(

@@ -6,7 +6,10 @@ unusual months with machine learning, and tracks progress over time.
 
 > **ESC Project (BESK508)** · Dept. of Artificial Intelligence and Machine Learning ·
 > BMS Institute of Technology and Management, Bengaluru · AY 2026-27 · Section AIML-D
-> Team: Aditya Banerjee, Ayush Saklani, Madhuri Jena, Raj Nandani · Guide: Dr. Chidananda K
+> Team: Aditya Banerjee, Ayush Saklani, Madhuri Jena, Raj Nandani · Guide: Dr. KANTHARAJU V
+
+**Scoring and database guide:** [docs/scoring-and-database.md](docs/scoring-and-database.md) explains
+the indicator calculations, benchmarks, weights, persistence behavior, CSV import, and history trend.
 
 ## Features
 
@@ -18,6 +21,8 @@ unusual months with machine learning, and tracks progress over time.
 - **AI / ML analysis** — detrended robust z-score anomalies per indicator and an Isolation Forest
   across all indicators, both against the institution's own history.
 - **Trend & projection** — saved months feed a trend line and a 3-month projection.
+- **CSV import** — upload monthly raw-data rows; validated Eco Scores are saved to the configured
+  database and appear in the History trend.
 - **Ranked recommendations** — actions sorted by how many Eco Score points they could win.
 - **Dashboard** — gauge, indicator chart and table, insights, history view; light/dark theme.
 - **Quick mode** — enter already-normalised 0-100 scores with sliders.
@@ -56,6 +61,19 @@ python -m scripts.seed_demo
 
 Loads 12 months of synthetic data for "Demo Engineering College", including one deliberately
 injected electricity spike so you can see anomaly detection fire. Then open the **History** tab.
+
+## Upload monthly data
+
+In the **Assess** tab, use **Upload monthly data (CSV)** or download the included template. Include
+one row per institution and month, with these required columns:
+
+```text
+institution,period,occupants,electricity_kwh,renewable_kwh,water_kl,waste_kg,recycled_kg,paper_reams,green_cover_pct
+```
+
+`period` must use `YYYY-MM`; `carbon_tco2e` is optional. CSV uploads are limited to 5 MB and 1,000
+rows. Each row is validated and scored before saving. The History graph uses saved assessments in
+the configured database (PostgreSQL when `ECO_DB_URL` is set).
 
 ## Try the API
 
@@ -100,7 +118,8 @@ validate these values with your guide or a sustainability expert. Details and ra
 
 | Environment variable | Default | Purpose |
 | --- | --- | --- |
-| `ECO_DB_PATH` | `backend/data/eco.db` | SQLite file location |
+| `ECO_DB_URL` | *(empty, uses SQLite)* | PostgreSQL connection string, e.g. `postgresql://user:pass@localhost:5432/eco_score` |
+| `ECO_DB_PATH` | `backend/data/eco.db` | SQLite file location when `ECO_DB_URL` is not set |
 | `ECO_CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Allowed frontend origins |
 | `ECO_GRID_EMISSION_FACTOR` | `0.71` | kg CO2e per kWh, used for carbon estimates |
 | `ECO_LANDFILL_EMISSION_FACTOR` | `0.5` | kg CO2e per kg landfilled waste |

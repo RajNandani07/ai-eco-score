@@ -66,6 +66,60 @@ def test_history_and_forecast(client):
     assert hist["forecast"]["projected"][0]["period"] == "2026-05"
 
 
+def test_csv_upload_saves_assessments_for_history(client):
+    csv_data = (
+        "institution,period,occupants,electricity_kwh,renewable_kwh,water_kl,"
+        "waste_kg,recycled_kg,paper_reams,green_cover_pct,carbon_tco2e\n"
+        "Test College,2026-01,1000,20000,5000,2400,3000,1500,100,20,\n"
+        "Test College,2026-02,1000,19000,6000,2300,2900,1600,95,21,\n"
+        "Test College,2026-03,1000,18000,7000,2200,2800,1700,90,22,\n"
+    )
+    response = client.post(
+        "/api/assessments/upload",
+        content=csv_data,
+        headers={"Content-Type": "text/csv"},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"imported": 3, "institutions": ["Test College"]}
+    history = client.get("/api/history", params={"institution": "Test College"}).json()
+    assert [record["period"] for record in history["records"]] == [
+        "2026-01",
+        "2026-02",
+        "2026-03",
+    ]
+    assert history["forecast"] is not None
+
+
+def test_csv_upload_rejects_invalid_rows_without_saving(client):
+    csv_data = (
+        "institution,period,occupants,electricity_kwh,renewable_kwh,water_kl,"
+        "waste_kg,recycled_kg,paper_reams,green_cover_pct\n"
+        "Test College,2026-01,1000,20000,5000,2400,3000,1500,100,20\n"
+        "Test College,2026-02,1000,20000,25000,2400,3000,1500,100,20\n"
+    )
+    response = client.post(
+        "/api/assessments/upload",
+        content=csv_data,
+        headers={"Content-Type": "text/csv"},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"]["message"] == "Invalid data in CSV row 3."
+    assert client.get("/api/institutions").json() == []
+
+
+def test_csv_upload_rejects_missing_columns(client):
+    response = client.post(
+        "/api/assessments/upload",
+        content="institution,period\nTest College,2026-01\n",
+        headers={"Content-Type": "text/csv"},
+    )
+
+    assert response.status_code == 422
+    assert "Missing required columns" in response.json()["detail"]
+
+
 def test_anomaly_flagged_after_enough_history(client):
     for i in range(1, 9):
         client.post("/api/assess", json=raw_payload(

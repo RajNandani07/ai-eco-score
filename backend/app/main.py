@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import csv
+import io
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import ValidationError
 
 from . import config, db, service
 from .schemas import (
@@ -14,6 +17,22 @@ from .schemas import (
     RawAssessment,
     ScoreResponse,
 )
+
+CSV_REQUIRED_FIELDS = {
+    "institution",
+    "period",
+    "occupants",
+    "electricity_kwh",
+    "renewable_kwh",
+    "water_kl",
+    "waste_kg",
+    "recycled_kg",
+    "paper_reams",
+    "green_cover_pct",
+}
+CSV_OPTIONAL_FIELDS = {"carbon_tco2e"}
+MAX_CSV_BYTES = 5 * 1024 * 1024
+MAX_CSV_ROWS = 1000
 
 
 @asynccontextmanager
@@ -69,6 +88,89 @@ def get_config() -> dict:
 def assess(payload: RawAssessment) -> dict:
     """Full assessment from raw monthly totals (normalise, score, analyse, store)."""
     return service.assess_raw(payload)
+
+
+@app.post("/api/assessments/upload")
+async def upload_assessments(request: Request) -> dict:
+    """Validate a CSV and save each monthly raw-data assessment."""
+    chunks = []
+    size = 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > MAX_CSV_BYTES:
+            raise HTTPException(status_code=413, detail="CSV file must be 5 MB or smaller.")
+        chunks.append(chunk)
+    content = b"".join(chunks)
+    try:
+        text = content.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise HTTPException(status_code=422, detail="CSV must use UTF-8 encoding.") from exc
+
+    reader = csv.DictReader(io.StringIO(text))
+    if not reader.fieldnames:
+        raise HTTPException(status_code=422, detail="CSV must include a header row.")
+    headers = [header.strip() if header else "" for header in reader.fieldnames]
+    if len(headers) != len(set(headers)):
+        raise HTTPException(status_code=422, detail="CSV contains duplicate column names.")
+    missing = CSV_REQUIRED_FIELDS - set(headers)
+    unknown = set(headers) - CSV_REQUIRED_FIELDS - CSV_OPTIONAL_FIELDS
+    if missing or unknown:
+        details = []
+        if missing:
+            details.append(f"Missing required columns: {', '.join(sorted(missing))}.")
+        if unknown:
+            details.append(f"Unsupported columns: {', '.join(sorted(unknown))}.")
+        raise HTTPException(status_code=422, detail=" ".join(details))
+
+    reader.fieldnames = headers
+    payloads = []
+    seen_periods = set()
+    for row_number, row in enumerate(reader, start=2):
+        if row_number > MAX_CSV_ROWS + 1:
+            raise HTTPException(
+                status_code=413, detail=f"CSV must contain no more than {MAX_CSV_ROWS} data rows."
+            )
+        if not row or all(not (value or "").strip() for value in row.values() if value is not None):
+            continue
+        if None in row:
+            raise HTTPException(
+                status_code=422, detail=f"Row {row_number} has more values than the header."
+            )
+        values = {key: value.strip() if value is not None else "" for key, value in row.items()}
+        if not values.get("carbon_tco2e"):
+            values.pop("carbon_tco2e", None)
+        try:
+            payload = RawAssessment.model_validate(values)
+        except ValidationError as exc:
+            errors = [
+                {
+                    "field": ".".join(str(part) for part in error["loc"]),
+                    "message": error["msg"],
+                }
+                for error in exc.errors()
+            ]
+            raise HTTPException(
+                status_code=422,
+                detail={"message": f"Invalid data in CSV row {row_number}.", "errors": errors},
+            ) from exc
+        identity = (payload.institution, payload.period)
+        if identity in seen_periods:
+            raise HTTPException(
+                status_code=422,
+                detail=f"CSV contains duplicate institution/month in row {row_number}.",
+            )
+        seen_periods.add(identity)
+        payloads.append(payload)
+
+    if not payloads:
+        raise HTTPException(status_code=422, detail="CSV contains no assessment rows.")
+
+    for payload in payloads:
+        service.assess_raw(payload)
+    return {
+        "imported": len(payloads),
+        "institutions": sorted({payload.institution for payload in payloads}),
+    }
 
 
 @app.post("/api/score", response_model=ScoreResponse)

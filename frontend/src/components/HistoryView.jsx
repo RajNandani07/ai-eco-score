@@ -24,6 +24,7 @@ export default function HistoryView({ refreshKey }) {
   const [selected, setSelected] = useState("");
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   const loadInstitutions = useCallback(async () => {
     try {
@@ -31,8 +32,10 @@ export default function HistoryView({ refreshKey }) {
       setInstitutions(list);
       setSelected((cur) => (cur && list.includes(cur) ? cur : list[0] ?? ""));
       setError("");
+      if (list.length === 0) setLoading(false);
     } catch (e) {
       setError(e.message);
+      setLoading(false);
     }
   }, []);
 
@@ -43,13 +46,17 @@ export default function HistoryView({ refreshKey }) {
   const loadHistory = useCallback(async () => {
     if (!selected) {
       setData(null);
+      setLoading(false);
       return;
     }
+    setLoading(true);
     try {
       setData(await getHistory(selected));
       setError("");
     } catch (e) {
       setError(e.message);
+    } finally {
+      setLoading(false);
     }
   }, [selected]);
 
@@ -70,14 +77,24 @@ export default function HistoryView({ refreshKey }) {
 
   if (error) return <p className="error" role="alert">{error}</p>;
 
+  if (loading && !data) {
+    return (
+      <section className="panel empty" aria-live="polite">
+        <span className="spinner large" aria-hidden="true" />
+        <p className="muted">Loading assessment history…</p>
+      </section>
+    );
+  }
+
   if (institutions.length === 0) {
     return (
       <section className="panel empty">
+        <span className="empty-mark" aria-hidden="true">↗</span>
+        <p className="eyebrow">Your progress</p>
         <h2>No saved assessments yet</h2>
         <p className="muted">
-          Calculate an Eco Score with “Save to history” ticked, or run{" "}
-          <code>python -m scripts.seed_demo</code> in the backend folder to load 12 months of demo
-          data.
+          Save an assessment or upload a CSV with multiple months. Your trend graph will appear
+          here once data is available.
         </p>
       </section>
     );
@@ -97,7 +114,10 @@ export default function HistoryView({ refreshKey }) {
   return (
     <section className="panel" aria-labelledby="h-hist">
       <div className="panel-head">
-        <h2 id="h-hist">Trend</h2>
+        <div>
+          <p className="eyebrow">Your campus story</p>
+          <h2 id="h-hist">Progress &amp; trends</h2>
+        </div>
         <label className="inline">
           <span className="sr-only">Institution</span>
           <select value={selected} onChange={(e) => setSelected(e.target.value)}>
@@ -109,17 +129,20 @@ export default function HistoryView({ refreshKey }) {
       </div>
 
       {forecast ? (
-        <p className="trend">
-          Trend: <strong>{TREND_TEXT[forecast.trend]}</strong> (
+        <p className={`trend trend-${forecast.trend}`}>
+          <span className="trend-indicator" aria-hidden="true">●</span>
+          Trend is <strong>{TREND_TEXT[forecast.trend]}</strong> (
           {forecast.slope_per_month > 0 ? "+" : ""}
           {forecast.slope_per_month} points per month). Dashed line is a simple linear projection,
           not a seasonal forecast.
         </p>
       ) : (
-        <p className="muted small">Save at least 3 months to see a trend and projection.</p>
+        <p className="note small">
+          Add at least 3 months of assessments to unlock the trend direction and 3-month projection.
+        </p>
       )}
 
-      <div className="chart-box" role="img" aria-label="Eco Score over time">
+      <div className="chart-box history-chart" role="img" aria-label="Eco Score over time">
         <ResponsiveContainer width="100%" height={320}>
           <LineChart data={chartData} margin={{ left: 0, right: 16, top: 8 }}>
             <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
@@ -160,6 +183,10 @@ export default function HistoryView({ refreshKey }) {
       </div>
 
       <div className="table-wrap">
+        <div className="table-heading">
+          <h3>Monthly assessments</h3>
+          <span className="muted small">{records.length} month{records.length === 1 ? "" : "s"}</span>
+        </div>
         <table>
           <thead>
             <tr>

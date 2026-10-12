@@ -41,7 +41,10 @@ export default function AssessForm({ config, busy, onSubmitRaw, onSubmitQuick })
   return (
     <section className="panel" aria-labelledby="h-form">
       <div className="panel-head">
-        <h2 id="h-form">Institution data</h2>
+        <div>
+          <p className="eyebrow">Assessment</p>
+          <h2 id="h-form">Add monthly data</h2>
+        </div>
         <div className="seg" role="tablist" aria-label="Input mode">
           <button
             type="button"
@@ -66,9 +69,9 @@ export default function AssessForm({ config, busy, onSubmitRaw, onSubmitQuick })
 
       {mode === "raw" ? (
         <form onSubmit={submitRaw}>
-          <p className="muted small">
-            Enter one month's totals. They are converted to per-person figures, normalised to 0–100
-            and combined into the Eco Score.
+          <p className="muted small form-intro">
+            Enter a month of campus totals. We’ll calculate the per-person indicators and Eco Score
+            for you.
           </p>
           <div className="grid">
             <label className="wide">
@@ -91,7 +94,7 @@ export default function AssessForm({ config, busy, onSubmitRaw, onSubmitQuick })
               />
             </label>
             {RAW_FIELDS.map((f) => (
-              <label key={f.key} className="wide">
+              <label key={f.key} className={f.key === "carbon_tco2e" ? "field-span" : ""}>
                 <span>
                   {f.label} <em>({f.unit})</em>
                   {f.optional && <em> — optional</em>}
@@ -112,11 +115,14 @@ export default function AssessForm({ config, busy, onSubmitRaw, onSubmitQuick })
           </div>
           <label className="check">
             <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
-            Save to history (enables trends, forecasts and anomaly checks)
+            <span>
+              <strong>Save this assessment to history</strong>
+              <small className="muted">Saved months power trends, forecasts and anomaly checks.</small>
+            </span>
           </label>
           <div className="actions">
             <button type="submit" className="primary" disabled={busy}>
-              {busy ? "Calculating…" : "Calculate Eco Score"}
+              {busy ? <><span className="spinner" aria-hidden="true" /> Calculating…</> : "Calculate Eco Score"}
             </button>
             <button type="button" className="ghost" onClick={loadSample}>
               Load sample data
@@ -125,7 +131,7 @@ export default function AssessForm({ config, busy, onSubmitRaw, onSubmitQuick })
         </form>
       ) : (
         <form onSubmit={submitQuick}>
-          <p className="muted small">
+          <p className="muted small form-intro">
             Already have indicator scores? Set each one from 0 (worst) to 100 (best). Nothing is
             saved in this mode.
           </p>
@@ -150,7 +156,7 @@ export default function AssessForm({ config, busy, onSubmitRaw, onSubmitQuick })
           </div>
           <div className="actions">
             <button type="submit" className="primary" disabled={busy || !config}>
-              {busy ? "Calculating…" : "Calculate Eco Score"}
+              {busy ? <><span className="spinner" aria-hidden="true" /> Calculating…</> : "Calculate Eco Score"}
             </button>
           </div>
         </form>
