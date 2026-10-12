@@ -1,131 +1,143 @@
-# AI-Based Eco Score Calculator for Educational Institutions
+# Eco Score for Educational Institutions
 
-Turns an institution's monthly electricity, water, waste, recycling, paper, green-cover and
-carbon data into one standardised **0-100 Eco Score**, explains what is dragging it down, flags
-unusual months with machine learning, and tracks progress over time.
+Eco Score turns a campus's monthly energy, water, waste, recycling, paper, green-cover, and carbon data into a **0–100 score**. It shows the indicator breakdown, recommends actions, flags unusual months, and tracks saved assessments over time.
 
-> **ESC Project (BESK508)** · Dept. of Artificial Intelligence and Machine Learning ·
-> BMS Institute of Technology and Management, Bengaluru · AY 2026-27 · Section AIML-D
+> **ESC Project (BESK508)** · Department of Artificial Intelligence and Machine Learning · BMS Institute of Technology and Management, Bengaluru · AY 2026–27 · Section AIML-D
 > Team: Aditya Banerjee, Ayush Saklani, Madhuri Jena, Raj Nandani · Guide: Dr. KANTHARAJU V
 
-**Scoring and database guide:** [docs/scoring-and-database.md](docs/scoring-and-database.md) explains
-the indicator calculations, benchmarks, weights, persistence behavior, CSV import, and history trend.
+The score uses **prototype benchmarks**, not an official environmental certification. See [scoring and database details](docs/scoring-and-database.md) and the [methodology](docs/methodology.md).
 
-## Features
+## What is available
 
-- **Raw-data assessment** — enter monthly totals; the system converts them to per-person
-  metrics, normalises each to 0-100 and computes `Eco Score = Σ (Wi × Si)`.
-- **Performance categories** — Excellent, Good, Moderate, Needs Improvement.
-- **Validation** — rejects impossible inputs (e.g. recycled > total waste, renewable > total
-  electricity, bad month format) with readable messages.
-- **AI / ML analysis** — detrended robust z-score anomalies per indicator and an Isolation Forest
-  across all indicators, both against the institution's own history.
-- **Trend & projection** — saved months feed a trend line and a 3-month projection.
-- **CSV import** — upload monthly raw-data rows; validated Eco Scores are saved to the configured
-  database and appear in the History trend.
-- **Ranked recommendations** — actions sorted by how many Eco Score points they could win.
-- **Dashboard** — gauge, indicator chart and table, insights, history view; light/dark theme.
-- **Quick mode** — enter already-normalised 0-100 scores with sliders.
+- Public home page with feature overview and an explicitly labelled sample score preview.
+- Demo sign-in with a backend-validated, eight-hour, HttpOnly cookie session.
+- Four-step raw-data assessment and a quick mode for already-normalised indicator scores.
+- Saved results at `/results/:id`, with score, indicator chart, recommendations, and anomaly insights.
+- CSV import on its own page and a progress view with trends and a three-month projection.
+- SQLite by default, with PostgreSQL support through `ECO_DB_URL`.
 
-## Quick start
+**Green cover is currently entered as a percentage.** Satellite image upload, vegetation detection, and map overlays are planned work; the app does not measure green cover from imagery yet.
 
-You need Python 3.10+ and Node.js 18+.
+## Run locally
 
-**1. Backend**
+You need Python 3.10+ and a Node.js version supported by the installed Vite release.
 
-```bash
+Start the backend from the repository root:
+
+```powershell
 cd backend
 python -m venv .venv
-source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-API docs: http://127.0.0.1:8000/docs
+On macOS or Linux, activate with `source .venv/bin/activate`. The API runs at <http://127.0.0.1:8000>; interactive API docs are at <http://127.0.0.1:8000/docs>.
 
-**2. Frontend** (second terminal)
+In a second terminal, start the frontend:
 
-```bash
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173, choose **Start assessment**, and sign in with the demo account shown on the sign-in page. The default local credentials are `demo@ecoscore.local` / `demo123`.
+Open <http://localhost:5173>, choose **Start assessment**, and sign in with the local demo account:
 
-**3. Optional: demo history** (from `backend/`, with the virtualenv active)
+```text
+Email:    demo@ecoscore.local
+Password: demo123
+```
 
-```bash
+The Vite development server proxies `/api` to the backend on port 8000. To change ports or deploy the frontend separately, update [vite.config.js](frontend/vite.config.js) or set `VITE_API_URL` to the backend origin at build time.
+
+### Optional sample history
+
+From `backend/`, with the Python environment active:
+
+```powershell
 python -m scripts.seed_demo
 ```
 
-Loads 12 months of synthetic data for "Demo Engineering College", including one deliberately
-injected electricity spike so you can see anomaly detection fire. Then open **Progress**.
+This adds 12 synthetic months for “Demo Engineering College”, including an electricity spike. Open **Progress** after signing in to inspect the trend.
 
-## Upload monthly data
+## Using the app
 
-Open **CSV import** or download the included template. Include
-one row per institution and month, with these required columns:
+| Page | Path | Purpose |
+| --- | --- | --- |
+| Home | `/` | Product overview and entry point |
+| Sign in | `/sign-in` | Demo credentials and session creation |
+| Assessment | `/assessment` | Guided monthly assessment or quick scoring |
+| Saved result | `/results/:id` | Reloadable result for a saved assessment |
+| CSV import | `/upload/csv` | Import monthly assessments |
+| Progress | `/dashboard` | Saved history, chart, and projection |
+
+Raw assessments use an institution name, month (`YYYY-MM`), occupant count, electricity and renewable electricity, water, waste and recycling, paper, and green-cover percentage. Measured carbon emissions are optional; when omitted, the backend estimates them from electricity and landfilled waste. Backend validation rejects values such as renewable electricity above total electricity or recycling above total waste.
+
+Saved assessments can be revisited by ID. Quick-score results and raw assessments submitted with **Save this assessment to history** unchecked are previews: they have no saved ID and will disappear on refresh. Submitting the same institution and month again **replaces that month's saved record**.
+
+### CSV import
+
+The CSV page provides a downloadable template. Required headers are:
 
 ```text
 institution,period,occupants,electricity_kwh,renewable_kwh,water_kl,waste_kg,recycled_kg,paper_reams,green_cover_pct
 ```
 
-`period` must use `YYYY-MM`; `carbon_tco2e` is optional. CSV uploads are limited to 5 MB and 1,000
-rows. Each row is validated and scored before saving. The History graph uses saved assessments in
-the configured database (PostgreSQL when `ECO_DB_URL` is set).
+`carbon_tco2e` is optional. Files must be UTF-8 CSV, at most **5 MB** and **1,000 data rows**. The server validates every row before saving any of them. The current workflow reports errors and a saved-row count; it does not yet offer a row preview or downloadable error report.
 
-## Try the API
+## API
 
-Sign in through the browser first, or use the `/api/auth/demo-login` endpoint to obtain a session cookie for API requests. Data endpoints require that cookie. For example, after saving it to `cookies.txt` with `curl -c cookies.txt`, send an assessment with:
+`/api/health` and `/api/config` are public. Assessment, CSV, history, and result endpoints require a demo session cookie. For example, in a shell with `curl`:
 
 ```bash
+curl -c cookies.txt -X POST http://127.0.0.1:8000/api/auth/demo-login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"demo@ecoscore.local","password":"demo123"}'
+
 curl -b cookies.txt -X POST http://127.0.0.1:8000/api/assess \
-  -H "Content-Type: application/json" \
-  -d '{"institution":"Main Campus","period":"2026-10","occupants":4200,
-       "electricity_kwh":84000,"renewable_kwh":16800,"water_kl":9500,
-       "waste_kg":13800,"recycled_kg":5500,"paper_reams":620,
-       "green_cover_pct":17,"save":false}'
+  -H 'Content-Type: application/json' \
+  -d '{"institution":"Main Campus","period":"2026-10","occupants":4200,"electricity_kwh":84000,"renewable_kwh":16800,"water_kl":9500,"waste_kg":13800,"recycled_kg":5500,"paper_reams":620,"green_cover_pct":17}'
 ```
 
-Returns the Eco Score, category, per-indicator breakdown, recommendations and anomaly flags.
-Full endpoint list: [docs/architecture.md](docs/architecture.md).
-
-## Tests
-
-```bash
-cd backend && python -m pytest -q      # 47 tests: scoring, ML, API, validation
-cd frontend && npm run build           # production build check
-```
-
-GitHub Actions runs both on every push.
-
-## Project layout
-
-```
-backend/    FastAPI app (scoring, anomaly detection, forecast, SQLite) + tests + demo seeder
-frontend/   React + Vite dashboard (Recharts)
-docs/       architecture.md, methodology.md
-```
-
-## Important: scoring assumptions
-
-The benchmarks, indicator weights, category cut-offs and emission factors are **prototype
-assumptions**, not an official environmental certification standard. The carbon estimate covers
-electricity and landfilled waste only. Before presenting results as institutional findings,
-validate these values with your guide or a sustainability expert. Details and rationale are in
-[docs/methodology.md](docs/methodology.md); everything is editable in `backend/app/config.py`.
+The response includes an `id` when saved. Fetch it with `GET /api/assessments/{id}` using the same cookie. Other endpoints include `POST /api/score`, `POST /api/assessments/upload`, `GET /api/history?institution=...`, `GET /api/institutions`, and `DELETE /api/history/{id}`. See the generated API docs for request and response schemas.
 
 ## Configuration
 
-| Environment variable | Default | Purpose |
+| Variable | Default | Purpose |
 | --- | --- | --- |
-| `ECO_DB_URL` | *(empty, uses SQLite)* | PostgreSQL connection string, e.g. `postgresql://user:pass@localhost:5432/eco_score` |
-| `ECO_DB_PATH` | `backend/data/eco.db` | SQLite file location when `ECO_DB_URL` is not set |
-| `ECO_CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Allowed frontend origins |
-| `ECO_DEMO_USER` | `demo@ecoscore.local` | Demo sign-in username |
-| `ECO_DEMO_PASSWORD` | `demo123` | Demo password; change before exposing the app |
-| `ECO_SESSION_SECRET` | Random per process | Signing key; set a long random value for sessions to survive restarts |
-| `ECO_GRID_EMISSION_FACTOR` | `0.71` | kg CO2e per kWh, used for carbon estimates |
-| `ECO_LANDFILL_EMISSION_FACTOR` | `0.5` | kg CO2e per kg landfilled waste |
-| `VITE_API_URL` | *(empty, uses dev proxy)* | Backend URL for a production frontend build |
+| `ECO_DB_URL` | Empty | PostgreSQL connection URL; uses SQLite when unset |
+| `ECO_DB_PATH` | `backend/data/eco.db` | SQLite file location |
+| `ECO_CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Allowed browser origins |
+| `ECO_DEMO_USER` | `demo@ecoscore.local` | Demo username |
+| `ECO_DEMO_PASSWORD` | `demo123` | Demo password |
+| `ECO_SESSION_SECRET` | Random per process | Cookie signing key; set a long random value to keep sessions valid across restarts |
+| `ECO_GRID_EMISSION_FACTOR` | `0.71` | kg CO₂e per kWh for estimates |
+| `ECO_LANDFILL_EMISSION_FACTOR` | `0.5` | kg CO₂e per kg landfilled waste for estimates |
+| `VITE_API_URL` | Empty | API origin in frontend builds; empty uses the same origin |
+
+The sign-in page displays the **default** demo credentials. If you change the demo username or password on the backend, update the sign-in guidance in [SiteApp.jsx](frontend/src/SiteApp.jsx) too. For any externally accessible demo, change the default password and set `ECO_SESSION_SECRET`. All demo users share the same account and can access the same saved data; this is not multi-user access control. Serve frontend and API from the same site for the current cookie settings, and use HTTPS in deployment.
+
+## Tests and build
+
+```powershell
+cd backend
+python -m pytest -q
+
+cd ../frontend
+npm run build
+```
+
+The backend suite covers scoring, input validation, CSV import, history, demo sessions, and result retrieval. The frontend command checks the production build. GitHub Actions runs both checks on push.
+
+## Project layout
+
+```text
+backend/app/       FastAPI routes, authentication, scoring, analysis, persistence
+backend/tests/     API and scoring tests
+backend/scripts/   Demo data seeder
+frontend/src/      React pages, components, API client, and styles
+docs/              Architecture, methodology, and scoring notes
+```
+
+The carbon estimate includes electricity and landfilled waste only. Validate the benchmark values and emission factors with a sustainability expert before presenting scores as institutional findings.
