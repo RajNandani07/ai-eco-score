@@ -187,6 +187,18 @@ def list_records(institution: str) -> list[dict]:
     ]
 
 
+def get_assessment(assessment_id: int) -> dict | None:
+    with connect() as conn:
+        placeholder = "%s" if is_postgres_url(config.DB_URL) else "?"
+        row = conn.execute(f"SELECT * FROM assessments WHERE id = {placeholder}", (assessment_id,)).fetchone()
+    if row is None:
+        return None
+    return {
+        key: json.loads(row[key]) if key in {"raw", "metrics", "scores"} and isinstance(row[key], str) else row[key]
+        for key in row.keys()
+    }
+
+
 def history_metrics(institution: str, exclude_period: str | None = None) -> list[dict]:
     """Per-person metrics of past months, used as the anomaly-detection baseline."""
     return [

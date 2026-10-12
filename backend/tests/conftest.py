@@ -19,6 +19,7 @@ def client(monkeypatch):
         from app.main import app
 
         with TestClient(app) as c:
+            assert c.post("/api/auth/demo-login", json={"username": "demo@ecoscore.local", "password": "demo123"}).status_code == 200
             yield c
 
 

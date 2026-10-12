@@ -10,6 +10,8 @@ export default function AssessForm({ config, busy, onSubmitRaw, onSubmitQuick })
   const [values, setValues] = useState(EMPTY);
   const [save, setSave] = useState(true);
   const [quick, setQuick] = useState({});
+  const [step, setStep] = useState(0);
+  const steps = ["Campus profile", "Monthly resources", "Green cover", "Review"];
 
   const setField = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.value }));
 
@@ -20,6 +22,7 @@ export default function AssessForm({ config, busy, onSubmitRaw, onSubmitQuick })
 
   function submitRaw(e) {
     e.preventDefault();
+    if (step < 3) { setStep(step + 1); return; }
     const payload = { institution: institution.trim(), period, save };
     for (const f of RAW_FIELDS) {
       const raw = values[f.key];
@@ -69,11 +72,15 @@ export default function AssessForm({ config, busy, onSubmitRaw, onSubmitQuick })
 
       {mode === "raw" ? (
         <form onSubmit={submitRaw}>
+          <div className="assessment-progress" aria-label="Assessment progress">
+            <span>Step {step + 1} of 4 · {steps[step]}</span>
+            <progress value={step + 1} max="4" />
+          </div>
           <p className="muted small form-intro">
             Enter a month of campus totals. We’ll calculate the per-person indicators and Eco Score
             for you.
           </p>
-          <div className="grid">
+          {step === 0 && <div className="grid">
             <label className="wide">
               <span>Institution / department</span>
               <input
@@ -93,7 +100,9 @@ export default function AssessForm({ config, busy, onSubmitRaw, onSubmitQuick })
                 onChange={(e) => setPeriod(e.target.value)}
               />
             </label>
-            {RAW_FIELDS.map((f) => (
+          </div>}
+          {(step === 1 || step === 2) && <div className="grid">
+            {RAW_FIELDS.filter((f) => step === 1 ? !["green_cover_pct", "carbon_tco2e"].includes(f.key) : ["green_cover_pct", "carbon_tco2e"].includes(f.key)).map((f) => (
               <label key={f.key} className={f.key === "carbon_tco2e" ? "field-span" : ""}>
                 <span>
                   {f.label} <em>({f.unit})</em>
@@ -113,6 +122,13 @@ export default function AssessForm({ config, busy, onSubmitRaw, onSubmitQuick })
               </label>
             ))}
           </div>
+          }
+          {step === 3 && <div className="review-summary">
+            <h3>Review before calculating</h3>
+            <p><strong>{institution}</strong> · {period}</p>
+            <dl>{RAW_FIELDS.map((f) => <div key={f.key}><dt>{f.label}</dt><dd>{values[f.key] || (f.optional ? "Estimated" : "—")} {values[f.key] && f.unit}</dd></div>)}</dl>
+          </div>}
+          {step === 3 &&
           <label className="check">
             <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
             <span>
@@ -120,13 +136,15 @@ export default function AssessForm({ config, busy, onSubmitRaw, onSubmitQuick })
               <small className="muted">Saved months power trends, forecasts and anomaly checks.</small>
             </span>
           </label>
+          }
           <div className="actions">
+            {step > 0 && <button type="button" className="ghost" onClick={() => setStep(step - 1)}>Back</button>}
             <button type="submit" className="primary" disabled={busy}>
-              {busy ? <><span className="spinner" aria-hidden="true" /> Calculating…</> : "Calculate Eco Score"}
+              {busy ? <><span className="spinner" aria-hidden="true" /> Calculating…</> : step < 3 ? "Continue" : "Calculate Eco Score"}
             </button>
-            <button type="button" className="ghost" onClick={loadSample}>
+            {step === 0 && <button type="button" className="ghost" onClick={loadSample}>
               Load sample data
-            </button>
+            </button>}
           </div>
         </form>
       ) : (

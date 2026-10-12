@@ -6,11 +6,13 @@ import csv
 import io
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from pydantic import ValidationError
 
-from . import config, db, service
+from . import auth, config, db, service
 from .schemas import (
     HistoryResponse,
     QuickScoreRequest,
@@ -49,12 +51,56 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+class DemoLogin(BaseModel):
+    username: str
+    password: str
+
+
+@app.middleware("http")
+async def require_demo_session(request: Request, call_next):
+    public = {"/api/health", "/api/config", "/api/auth/demo-login", "/api/auth/me", "/api/auth/logout"}
+    if request.url.path.startswith("/api/") and request.url.path not in public and request.method != "OPTIONS":
+        if not auth.current_user(request):
+            return JSONResponse({"detail": "Sign in to continue."}, status_code=401)
+        if request.method not in {"GET", "HEAD"}:
+            origin = request.headers.get("origin")
+            if origin and origin not in config.CORS_ORIGINS:
+                return JSONResponse({"detail": "Untrusted origin."}, status_code=403)
+    return await call_next(request)
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=config.CORS_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
+    allow_credentials=True,
 )
+
+
+@app.post("/api/auth/demo-login")
+def demo_login(payload: DemoLogin, request: Request, response: Response) -> dict:
+    if not auth.authenticate(payload.username, payload.password):
+        raise HTTPException(status_code=401, detail="Invalid demo credentials.")
+    response.set_cookie(
+        auth.COOKIE_NAME, auth.issue_session(), httponly=True,
+        secure=request.url.scheme == "https", samesite="lax", max_age=auth.SESSION_SECONDS,
+    )
+    return {"username": auth.DEMO_USER}
+
+
+@app.get("/api/auth/me")
+def auth_me(request: Request) -> dict:
+    username = auth.current_user(request)
+    if username is None:
+        raise HTTPException(status_code=401, detail="Session expired or not signed in.")
+    return {"username": username}
+
+
+@app.post("/api/auth/logout")
+def auth_logout(response: Response) -> dict:
+    response.delete_cookie(auth.COOKIE_NAME, samesite="lax")
+    return {"ok": True}
 
 
 @app.get("/api/health")
@@ -88,6 +134,14 @@ def get_config() -> dict:
 def assess(payload: RawAssessment) -> dict:
     """Full assessment from raw monthly totals (normalise, score, analyse, store)."""
     return service.assess_raw(payload)
+
+
+@app.get("/api/assessments/{assessment_id}", response_model=ScoreResponse)
+def get_assessment(assessment_id: int) -> dict:
+    result = service.get_assessment_result(assessment_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Assessment not found.")
+    return result
 
 
 @app.post("/api/assessments/upload")
@@ -191,6 +245,7 @@ def history(institution: str = Query(min_length=1)) -> dict:
 
 
 @app.delete("/api/history/{assessment_id}", status_code=204)
-def delete_history(assessment_id: int) -> None:
+def delete_history(assessment_id: int) -> Response:
     if not db.delete_assessment(assessment_id):
         raise HTTPException(status_code=404, detail="Assessment not found")
+    return Response(status_code=204)

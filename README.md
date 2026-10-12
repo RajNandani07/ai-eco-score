@@ -51,7 +51,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 and press **Load sample data**.
+Open http://localhost:5173, choose **Start assessment**, and sign in with the demo account shown on the sign-in page. The default local credentials are `demo@ecoscore.local` / `demo123`.
 
 **3. Optional: demo history** (from `backend/`, with the virtualenv active)
 
@@ -60,11 +60,11 @@ python -m scripts.seed_demo
 ```
 
 Loads 12 months of synthetic data for "Demo Engineering College", including one deliberately
-injected electricity spike so you can see anomaly detection fire. Then open the **History** tab.
+injected electricity spike so you can see anomaly detection fire. Then open **Progress**.
 
 ## Upload monthly data
 
-In the **Assess** tab, use **Upload monthly data (CSV)** or download the included template. Include
+Open **CSV import** or download the included template. Include
 one row per institution and month, with these required columns:
 
 ```text
@@ -77,8 +77,10 @@ the configured database (PostgreSQL when `ECO_DB_URL` is set).
 
 ## Try the API
 
+Sign in through the browser first, or use the `/api/auth/demo-login` endpoint to obtain a session cookie for API requests. Data endpoints require that cookie. For example, after saving it to `cookies.txt` with `curl -c cookies.txt`, send an assessment with:
+
 ```bash
-curl -X POST http://127.0.0.1:8000/api/assess \
+curl -b cookies.txt -X POST http://127.0.0.1:8000/api/assess \
   -H "Content-Type: application/json" \
   -d '{"institution":"Main Campus","period":"2026-10","occupants":4200,
        "electricity_kwh":84000,"renewable_kwh":16800,"water_kl":9500,
@@ -121,6 +123,9 @@ validate these values with your guide or a sustainability expert. Details and ra
 | `ECO_DB_URL` | *(empty, uses SQLite)* | PostgreSQL connection string, e.g. `postgresql://user:pass@localhost:5432/eco_score` |
 | `ECO_DB_PATH` | `backend/data/eco.db` | SQLite file location when `ECO_DB_URL` is not set |
 | `ECO_CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Allowed frontend origins |
+| `ECO_DEMO_USER` | `demo@ecoscore.local` | Demo sign-in username |
+| `ECO_DEMO_PASSWORD` | `demo123` | Demo password; change before exposing the app |
+| `ECO_SESSION_SECRET` | Random per process | Signing key; set a long random value for sessions to survive restarts |
 | `ECO_GRID_EMISSION_FACTOR` | `0.71` | kg CO2e per kWh, used for carbon estimates |
 | `ECO_LANDFILL_EMISSION_FACTOR` | `0.5` | kg CO2e per kg landfilled waste |
 | `VITE_API_URL` | *(empty, uses dev proxy)* | Backend URL for a production frontend build |

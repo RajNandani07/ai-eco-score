@@ -101,3 +101,26 @@ def history_with_forecast(institution: str) -> dict:
         "records": records,
         "forecast": forecast_scores(points),
     }
+
+
+def get_assessment_result(assessment_id: int) -> dict | None:
+    record = db.get_assessment(assessment_id)
+    if record is None:
+        return None
+    scores = record["scores"]
+    weights = resolve_weights(record["raw"].get("weights"))
+    baseline = db.history_metrics(record["institution"], exclude_period=record["period"])
+    return {
+        "id": record["id"],
+        "institution": record["institution"],
+        "period": record["period"],
+        "eco_score": record["eco_score"],
+        "category": record["category"],
+        "indicators": _indicator_rows(scores, weights, record["metrics"]),
+        "recommendations": build_recommendations(scores, weights),
+        "strengths": build_strengths(scores),
+        "anomalies": detect_anomalies(baseline, record["metrics"]),
+        "multivariate_anomaly": multivariate_anomaly(baseline, record["metrics"]),
+        "carbon_estimated": record["raw"].get("carbon_tco2e") is None,
+        "saved": True,
+    }

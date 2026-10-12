@@ -26,6 +26,7 @@ async function request(path, options = {}) {
   try {
     res = await fetch(`${BASE}${path}`, {
       headers: { "Content-Type": "application/json" },
+      credentials: "include",
       ...options,
     });
   } catch {
@@ -33,11 +34,20 @@ async function request(path, options = {}) {
   }
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(formatError(data) || `Request failed (${res.status})`);
+  if (!res.ok) {
+    if (res.status === 401 && path !== "/api/auth/demo-login" && path !== "/api/auth/me") window.dispatchEvent(new Event("eco-session-expired"));
+    const error = new Error(formatError(data) || `Request failed (${res.status})`);
+    error.status = res.status;
+    throw error;
+  }
   return data;
 }
 
 export const getConfig = () => request("/api/config");
+export const getSession = () => request("/api/auth/me");
+export const login = (username, password) => request("/api/auth/demo-login", { method: "POST", body: JSON.stringify({ username, password }) });
+export const logout = () => request("/api/auth/logout", { method: "POST" });
+export const getAssessment = (id) => request(`/api/assessments/${encodeURIComponent(id)}`);
 export const assess = (payload) =>
   request("/api/assess", { method: "POST", body: JSON.stringify(payload) });
 export const quickScore = (payload) =>
@@ -52,6 +62,7 @@ export async function uploadAssessments(file) {
   try {
     res = await fetch(`${BASE}/api/assessments/upload`, {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "text/csv" },
       body: file,
     });
@@ -59,6 +70,9 @@ export async function uploadAssessments(file) {
     throw new Error("Cannot reach the API. Is the backend running on port 8000?");
   }
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(formatError(data) || `Request failed (${res.status})`);
+  if (!res.ok) {
+    if (res.status === 401) window.dispatchEvent(new Event("eco-session-expired"));
+    throw new Error(formatError(data) || `Request failed (${res.status})`);
+  }
   return data;
 }

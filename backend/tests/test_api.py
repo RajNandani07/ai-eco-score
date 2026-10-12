@@ -44,6 +44,23 @@ def test_assess_returns_full_result_and_saves(client):
     assert data["carbon_estimated"] is True
     total = sum(i["contribution"] for i in data["indicators"])
     assert abs(total - data["eco_score"]) < 0.5  # rounding only
+    loaded = client.get(f"/api/assessments/{data['id']}")
+    assert loaded.status_code == 200
+    assert loaded.json()["eco_score"] == data["eco_score"]
+
+
+def test_demo_session_protects_assessments(client):
+    client.post("/api/auth/logout")
+    assert client.get("/api/institutions").status_code == 401
+    assert client.post("/api/auth/demo-login", json={"username": "demo@ecoscore.local", "password": "wrong"}).status_code == 401
+    assert client.get("/api/assessments/999").status_code == 401
+    assert client.post("/api/auth/demo-login", json={"username": "demo@ecoscore.local", "password": "demo123"}).status_code == 200
+    assert client.get("/api/assessments/999").status_code == 404
+
+
+def test_invalid_session_cookie_is_rejected(client):
+    client.cookies.set("eco_session", "%%%%.bad")
+    assert client.get("/api/institutions").status_code == 401
 
 
 def test_assess_save_false_does_not_store(client):
