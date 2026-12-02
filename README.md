@@ -2,8 +2,6 @@
 
 Eco Score turns a campus's monthly energy, water, waste, recycling, paper, green-cover, and carbon data into a **0–100 score**. It shows the indicator breakdown, recommends actions, flags unusual months, and tracks saved assessments over time.
 
-> **ESC Project (BESK508)** · Department of Artificial Intelligence and Machine Learning · BMS Institute of Technology and Management, Bengaluru · AY 2026–27 · Section AIML-D
-> Team: Aditya Banerjee, Ayush Saklani, Madhuri Jena, Raj Nandani · Guide: Dr. KANTHARAJU V
 
 The score uses **prototype benchmarks**, not an official environmental certification. See [scoring and database details](docs/scoring-and-database.md) and the [methodology](docs/methodology.md).
 
