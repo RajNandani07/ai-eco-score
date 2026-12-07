@@ -6,6 +6,7 @@ from . import db
 from .anomaly import detect_anomalies, multivariate_anomaly
 from .config import INDICATOR_KEYS, INDICATOR_MAP
 from .forecast import forecast_scores
+from .model_predictor import predict
 from .recommendations import build_recommendations, build_strengths
 from .schemas import QuickScoreRequest, RawAssessment
 from .scoring import (
@@ -61,6 +62,7 @@ def assess_raw(raw: RawAssessment) -> dict:
         "saved": False,
         "id": None,
     }
+    result.update(predict(raw, eco_score))
     if raw.save:
         result["id"] = db.upsert_assessment(
             institution=raw.institution,
@@ -90,6 +92,9 @@ def assess_quick(req: QuickScoreRequest) -> dict:
         "multivariate_anomaly": None,
         "carbon_estimated": None,
         "saved": False,
+        "predicted_eco_score": eco_score,
+        "prediction_confidence": 1.0,
+        "model_version": "quick-score-direct",
     }
 
 
@@ -110,6 +115,8 @@ def get_assessment_result(assessment_id: int) -> dict | None:
     scores = record["scores"]
     weights = resolve_weights(record["raw"].get("weights"))
     baseline = db.history_metrics(record["institution"], exclude_period=record["period"])
+    raw = RawAssessment(**record["raw"], save=False)
+    prediction = predict(raw, record["eco_score"])
     return {
         "id": record["id"],
         "institution": record["institution"],
@@ -123,4 +130,5 @@ def get_assessment_result(assessment_id: int) -> dict | None:
         "multivariate_anomaly": multivariate_anomaly(baseline, record["metrics"]),
         "carbon_estimated": record["raw"].get("carbon_tco2e") is None,
         "saved": True,
+        **prediction,
     }

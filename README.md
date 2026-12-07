@@ -13,6 +13,7 @@ The score uses **prototype benchmarks**, not an official environmental certifica
 - Saved results at `/results/:id`, with score, indicator chart, recommendations, and anomaly insights.
 - CSV import on its own page and a progress view with trends and a three-month projection.
 - SQLite by default, with PostgreSQL support through `ECO_DB_URL`.
+- AI score prediction trained on 2,500 reproducible synthetic campus-month records, shown with confidence alongside the transparent benchmark score.
 
 **Green cover is currently entered as a percentage.** Satellite image upload, vegetation detection, and map overlays are planned work; the app does not measure green cover from imagery yet.
 
@@ -27,6 +28,7 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+python -m scripts.train_model
 uvicorn app.main:app --reload
 ```
 
@@ -131,9 +133,11 @@ The backend suite covers scoring, input validation, CSV import, history, demo se
 ## Project layout
 
 ```text
-backend/app/       FastAPI routes, authentication, scoring, analysis, persistence
+backend/app/       FastAPI routes, authentication, scoring, analysis, persistence, model inference
+backend/dataset/   Reproducible synthetic training data and documentation
+backend/model/     Generated trained model artifact
 backend/tests/     API and scoring tests
-backend/scripts/   Demo data seeder
+backend/scripts/   Demo data seeder and model training pipeline
 frontend/src/      React pages, components, API client, and styles
 docs/              Architecture, methodology, and scoring notes
 ```

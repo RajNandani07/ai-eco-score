@@ -567,6 +567,12 @@ body { font-family: Inter, system-ui, sans-serif; }
 .sign-in-intro h1 { font-size: clamp(3rem, 5vw, 5rem); line-height: 1.04; }.sign-in-intro p:last-child { max-width: 520px; color: var(--muted); font-size: 1.1rem; }
 .sign-in-form { display: grid; gap: 16px; padding: 32px; }.sign-in-form h2 { font-size: 1.7rem; }.sign-in-form .check { margin: 0; }.sign-in-form .primary { width: 100%; }
 .demo-credentials { display: grid; gap: 3px; padding: 14px; border-radius: 12px; background: var(--accent-soft); font-size: .87rem; }
+.prediction-card { margin: 18px auto 0; max-width: 300px; padding: 16px; border: 1px solid #cce5d5; border-radius: 16px; background: linear-gradient(135deg, #f1fbf4, #e6f3eb); text-align: left; }
+.prediction-card > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.prediction-card strong { font-size: 1.8rem; letter-spacing: -0.04em; color: var(--accent); }
+.prediction-card strong small { font-size: .8rem; color: var(--muted); font-weight: 500; }
+.prediction-card p { margin: 8px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.4; }
+.prediction-confidence { display: inline-block; margin-top: 3px; color: var(--accent); font-size: .78rem; font-weight: 700; }
 @media (prefers-reduced-motion: no-preference) { .landing-hero h1, .landing-hero > p, .hero-actions { animation: hero-enter 650ms ease both; } .hero-actions { animation-delay: 120ms; } }
 @media (max-width: 860px) { .feature-grid, .feature-grid.three { grid-template-columns: repeat(2, 1fr); }.results-page-grid, .sign-in-page, .preview-section { grid-template-columns: 1fr; }.sign-in-page { padding: 40px 0; }.site-header { flex-wrap: wrap; }.site-header nav { order: 3; width: 100%; justify-content: center; } }
 @media (max-width: 600px) { .site-header { gap: 7px; padding: 10px; }.site-header nav { overflow-x: auto; flex-wrap: nowrap; justify-content: flex-start; }.site-header nav button { font-size: .78rem; white-space: nowrap; }.landing-hero { min-height: 570px; padding: 70px 18px 175px; border-radius: 22px; }.landing-hero h1 { font-size: clamp(3rem, 11vw, 4.2rem); }.hero-actions { flex-wrap: wrap; }.campus-scene { height: 160px; transform: translateX(-50%) scale(.75); transform-origin: bottom center; }.feature-grid, .feature-grid.three, .review-summary dl { grid-template-columns: 1fr; }.landing-section { margin: 65px auto; }.workspace-heading { margin: 26px 0 20px; }.workspace-main .panel { padding: 18px; } }
