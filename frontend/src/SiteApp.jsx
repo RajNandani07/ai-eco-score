@@ -31,6 +31,7 @@ export default function SiteApp() {
   const [error, setError] = useState("");
   const [historyKey, setHistoryKey] = useState(0);
   const [destination, setDestination] = useState("/assessment");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     getSession().then(setUser).catch(() => setUser(null));
@@ -96,14 +97,15 @@ export default function SiteApp() {
   return <div className={`app ${home ? "landing" : "workspace"}`}>
     <header className="site-header">
       <button className="wordmark" onClick={() => navigate("/")} aria-label="Eco Score home"><span className="logo-sapling" aria-hidden="true">🌱</span> Eco Score</button>
-      <nav aria-label="Main navigation">
+      {home && <button className="mobile-menu-toggle" type="button" aria-expanded={mobileMenuOpen} aria-controls="main-navigation" onClick={() => setMobileMenuOpen((open) => !open)}>Menu</button>}
+      <nav id="main-navigation" className={mobileMenuOpen ? "mobile-menu-open" : ""} aria-label="Main navigation">
         {home ? <>
-          <button onClick={() => navigate("/")}>Home</button>
-          <button onClick={() => scrollToSection("features")}>How It Works</button>
-          <button onClick={() => scrollToSection("impact")}>Rewards</button>
-          <button onClick={() => scrollToSection("mission")}>Impact</button>
-          <button onClick={() => scrollToSection("mission")}>About</button>
-          <button onClick={() => openProtected("/sign-in")}>Sign Up</button>
+          <button onClick={() => { setMobileMenuOpen(false); navigate("/"); }}>Home</button>
+          <button onClick={() => { setMobileMenuOpen(false); scrollToSection("features"); }}>How It Works</button>
+          <button onClick={() => { setMobileMenuOpen(false); scrollToSection("impact"); }}>Rewards</button>
+          <button onClick={() => { setMobileMenuOpen(false); scrollToSection("mission"); }}>Impact</button>
+          <button onClick={() => { setMobileMenuOpen(false); scrollToSection("mission"); }}>About</button>
+          <button onClick={() => { setMobileMenuOpen(false); openProtected("/sign-in"); }}>Sign Up</button>
         </> : <>
           {user && <button onClick={() => navigate("/assessment")}>Assessment</button>}
           {user && <button onClick={() => navigate("/upload/csv")}>CSV import</button>}
