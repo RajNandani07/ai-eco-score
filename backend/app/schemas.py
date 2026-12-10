@@ -137,6 +137,9 @@ class ScoreResponse(BaseModel):
     multivariate_anomaly: Optional[bool] = None
     carbon_estimated: Optional[bool] = None
     saved: bool = False
+    predicted_eco_score: Optional[float] = None
+    prediction_confidence: Optional[float] = None
+    model_version: Optional[str] = None
 
 
 class HistoryRecord(BaseModel):

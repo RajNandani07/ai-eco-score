@@ -2,8 +2,6 @@
 
 Eco Score turns a campus's monthly energy, water, waste, recycling, paper, green-cover, and carbon data into a **0–100 score**. It shows the indicator breakdown, recommends actions, flags unusual months, and tracks saved assessments over time.
 
-> **ESC Project (BESK508)** · Department of Artificial Intelligence and Machine Learning · BMS Institute of Technology and Management, Bengaluru · AY 2026–27 · Section AIML-D
-> Team: Aditya Banerjee, Ayush Saklani, Madhuri Jena, Raj Nandani · Guide: Dr. KANTHARAJU V
 
 Raw assessments and CSV imports predict Eco Score with **XGBoost trained on the supplied 600-college synthetic dataset**, following the [Colab notebook](https://colab.research.google.com/drive/1ldkvmBZKHwb07KueubyFpdzjsU2cXo0_). The model uses nine raw features, excluding all intermediate score columns. Indicator breakdowns still use prototype benchmarks for recommendations; they do not sum to the predicted score. Quick mode remains a weighted indicator calculation. See [scoring and database details](docs/scoring-and-database.md) and the [methodology](docs/methodology.md).
 
@@ -19,6 +17,7 @@ Monthly electricity, waste, paper, and carbon per occupant are multiplied by 12 
 - Saved results at `/results/:id`, with score, indicator chart, recommendations, and anomaly insights.
 - CSV import on its own page and a progress view with trends and a three-month projection.
 - SQLite by default, with PostgreSQL support through `ECO_DB_URL`.
+- Model-based Eco Score trained on the supplied 600-college dataset, with benchmark indicators for recommendations.
 
 **Green cover is currently entered as a percentage.** Satellite image upload, vegetation detection, and map overlays are planned work; the app does not measure green cover from imagery yet.
 
@@ -33,6 +32,7 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+python -m scripts.train_model
 uvicorn app.main:app --reload
 ```
 
@@ -137,9 +137,13 @@ The backend suite covers scoring, input validation, CSV import, history, demo se
 ## Project layout
 
 ```text
-backend/app/       FastAPI routes, authentication, scoring, analysis, persistence
+backend/app/       FastAPI routes, authentication, scoring, analysis, persistence, model inference
+backend/datasets/  Supplied college training dataset
+backend/models/    Active XGBoost artifact and validation metadata
+backend/dataset/   Earlier synthetic dataset (legacy)
+backend/model/     Earlier Random Forest artifact (legacy, unused by assessments)
 backend/tests/     API and scoring tests
-backend/scripts/   Demo data seeder
+backend/scripts/   Demo data seeder and model training pipeline
 frontend/src/      React pages, components, API client, and styles
 docs/              Architecture, methodology, and scoring notes
 ```
