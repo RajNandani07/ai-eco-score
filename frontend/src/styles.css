@@ -652,3 +652,52 @@ button.primary, button.ghost { transition: transform .2s ease, background .2s ea
   .landing-section { margin: 76px auto; }
   .preview-section { padding: 28px 20px; border-radius: 24px; }
 }
+
+/* Seedling landing page treatment */
+.landing .site-header { position: absolute; top: 24px; left: clamp(14px, 4vw, 64px); right: clamp(14px, 4vw, 64px); max-width: none; margin: 0 auto; z-index: 5; background: rgba(11, 31, 23, .44); border-color: rgba(255,255,255,.18); }
+.landing .site-header .wordmark, .landing .site-header nav button { color: #fffdf4; }
+.landing .site-header nav button:hover { background: rgba(255,255,255,.15); }
+.landing .site-header .nav-cta { background: #2d9c49; box-shadow: none; }
+.landing-hero { min-height: 700px; padding: clamp(150px, 17vw, 220px) 8% 220px; border-radius: 0 0 50% 50% / 0 0 7% 7%; background: radial-gradient(circle at 72% 40%, rgba(164, 211, 10, .88), transparent 24%), radial-gradient(circle at 20% 12%, rgba(250, 243, 205, .9), transparent 24%), linear-gradient(120deg, #536d2c 0%, #192818 48%, #07150f 100%); color: #fffdf4; text-align: left; box-shadow: none; }
+.landing-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(4,18,11,.12), rgba(4,18,11,.28) 55%, rgba(4,18,11,.72)); }
+.landing-hero::before { opacity: .08; }
+.landing-hero > * { position: relative; z-index: 2; }
+.landing-hero .hero-pill { color: #f7f3df; border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.1); }
+.landing-hero h1 { max-width: 570px; margin: 20px 0; color: #fffdf4; font-size: clamp(4rem, 7vw, 7.4rem); line-height: .88; text-shadow: 0 4px 20px rgba(0,0,0,.18); }
+.landing-hero > p:not(.hero-pill) { max-width: 470px; margin: 0; color: #f5f0dc; }
+.hero-actions { justify-content: flex-start; margin-top: 28px; }
+.hero-link { color: #fffdf4; background: transparent; border: 1px solid #48ad5b; }
+.campus-scene { bottom: -32px; right: 0; left: auto; width: 63%; height: 260px; transform: none; opacity: .88; }
+.scene-building { opacity: .3; }
+.scene-ground { background: #302315; }
+.scene-sun { right: 35%; background: #d7ff3f; box-shadow: 0 0 100px 42px rgba(206, 242, 0, .32); }
+.hero-plant { position: absolute; z-index: 2; right: 23%; bottom: 85px; width: 170px; height: 360px; }
+.plant-stem { position: absolute; left: 82px; bottom: 0; width: 12px; height: 300px; border-radius: 100%; background: linear-gradient(90deg, #2e5e1f, #b3db3a 50%, #3f761e); transform: rotate(4deg); }
+.leaf { position: absolute; display: block; width: 100px; height: 48px; border-radius: 100% 0 100% 0; background: linear-gradient(135deg, #e7ff66, #4c981b 68%, #1c501e); box-shadow: inset -8px -8px 14px rgba(17,54,17,.25), 0 7px 18px rgba(0,0,0,.18); }
+.leaf::after { content: ""; position: absolute; left: 12%; top: 50%; width: 80%; height: 2px; background: rgba(235,255,144,.7); transform: rotate(-18deg); }
+.leaf-a { top: 18px; left: 58px; transform: rotate(-18deg); }
+.leaf-b { top: 92px; right: 2px; transform: scaleX(-1) rotate(-20deg); }
+.leaf-c { top: 170px; left: 8px; transform: rotate(6deg) scale(.9); }
+.leaf-d { top: 225px; right: -4px; transform: scaleX(-1) rotate(-17deg) scale(.82); }
+.how-section { position: relative; max-width: none; margin: 0; padding: 105px max(8%, 28px) 120px; background: #e6f2ea; }
+.how-section::after { content: "✦  ✦  ✦  ✦  ✦"; position: absolute; right: 6%; top: 70px; color: #7dbb26; font-size: 2.2rem; letter-spacing: 1.1rem; transform: rotate(10deg); opacity: .55; }
+.how-section h2 { margin-bottom: 6px; }
+.section-lead { max-width: 610px; color: #54705d; font-size: 1.04rem; }
+.how-section .feature-grid { max-width: 1180px; margin-top: 52px; grid-template-columns: repeat(3, 1fr); }
+.how-section .feature-grid article { min-height: 280px; position: relative; padding: 28px; overflow: hidden; background: #fff; border: 0; box-shadow: 10px 13px 0 rgba(43, 77, 56, .18); }
+.how-section .feature-grid article:nth-child(4) { display: none; }
+.how-section .feature-grid article span { display: block; font-family: "Fraunces", Georgia, serif; font-size: 6.8rem; line-height: .7; color: #2d9c49; }
+.how-section .feature-grid h3 { position: relative; margin-top: 48px; font-size: 1.5rem; }
+.how-section .feature-grid p { position: relative; max-width: 220px; }
+.mission-section { max-width: none; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(40px, 9vw, 130px); margin: 0; padding: 125px max(8%, 28px); background: #fffdf8; }
+.mission-art { min-height: 380px; position: relative; overflow: hidden; border-radius: 34px; background: radial-gradient(circle at 50% 45%, #cfe597 0 8%, transparent 9%), linear-gradient(145deg, #2f7754, #d0e3ad 65%, #a5c97b); box-shadow: var(--card-shadow); }
+.mission-orb { position: absolute; left: 25%; bottom: -80px; width: 380px; height: 380px; border-radius: 50%; background: #f1d695; opacity: .88; }
+.mission-leaf { position: absolute; width: 170px; height: 70px; border-radius: 100% 0 100% 0; background: linear-gradient(135deg, #e9ff6c, #2c893e); transform-origin: 0 50%; box-shadow: 0 10px 30px rgba(0,0,0,.17); }
+.leaf-one { top: 22%; left: 23%; transform: rotate(25deg); }.leaf-two { top: 43%; left: 49%; transform: rotate(-28deg) scale(.8); }.leaf-three { top: 67%; left: 17%; transform: rotate(-7deg) scale(.7); }
+.mission-copy h2 { margin-bottom: 20px; }.mission-copy h2 em { color: #2d9c49; font-style: normal; }.mission-copy > p:not(.eyebrow) { max-width: 480px; color: #5e7064; font-size: 1.08rem; }
+.mission-copy ul { padding: 0; margin: 28px 0 0; list-style: none; }.mission-copy li { display: grid; gap: 2px; padding: 14px 0; border-bottom: 1px solid #d6e0d6; }.mission-copy li strong { font-size: 1.02rem; }.mission-copy li strong::before { content: "✦"; margin-right: 10px; color: #2d9c49; }.mission-copy li span { padding-left: 23px; color: #748176; font-size: .86rem; }
+.voices-section { max-width: none; margin: 0; padding: 100px max(8%, 28px) 130px; background: #e6f2ea; }.voices-section h2 { margin-bottom: 40px; }.quote-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }.quote-grid blockquote { min-height: 230px; margin: 0; padding: 30px; border-radius: 22px; background: #fff; box-shadow: 8px 11px 0 rgba(43, 77, 56, .14); color: #36513f; font-family: "Fraunces", Georgia, serif; font-size: 1.1rem; line-height: 1.45; }.quote-grid blockquote::before { content: "“"; display: block; color: #2d9c49; font-size: 3.2rem; line-height: .6; }.quote-grid cite { display: block; margin-top: 28px; color: #758277; font-family: "DM Sans", sans-serif; font-size: .78rem; font-style: normal; }
+.impact-cta { position: relative; overflow: hidden; padding: 115px 24px 150px; color: #fff; text-align: center; background: linear-gradient(145deg, #173f2d, #23683b); }.impact-cta::before { content: "✦  ✦  ✦  ✦  ✦  ✦"; position: absolute; top: 28px; left: 10%; right: 10%; color: #a0cb43; font-size: 2rem; letter-spacing: 2rem; opacity: .65; }.impact-cta h2 { position: relative; color: #fff; font-size: clamp(3rem, 6vw, 6rem); line-height: .92; }.impact-cta .eyebrow { color: #b8db69; }.impact-cta p:not(.eyebrow) { position: relative; color: #d8ead6; }.impact-cta button { position: relative; margin-top: 18px; }
+.landing .foot { background: #e6f2ea; max-width: none; margin: 0 -4vw -58px; padding: 35px max(8%, 28px); border: 0; }
+@media (max-width: 860px) { .landing .site-header { position: relative; top: auto; left: auto; right: auto; background: rgba(255,255,255,.8); }.landing .site-header .wordmark, .landing .site-header nav button { color: var(--text); }.landing-hero { border-radius: 0 0 32px 32px; }.hero-plant { right: 13%; opacity: .84; transform: scale(.82); transform-origin: bottom right; }.how-section .feature-grid, .quote-grid { grid-template-columns: 1fr; }.how-section .feature-grid article:nth-child(4) { display: block; }.mission-section { grid-template-columns: 1fr; }.mission-art { min-height: 280px; }.quote-grid blockquote { min-height: auto; } }
+@media (max-width: 600px) { .landing-hero { min-height: 720px; padding: 86px 22px 245px; }.landing-hero h1 { font-size: clamp(3.8rem, 16vw, 5.2rem); }.campus-scene { width: 100%; bottom: -20px; transform: scale(.9); transform-origin: bottom right; }.hero-plant { right: 12%; bottom: 128px; transform: scale(.62); }.how-section, .mission-section, .voices-section { padding-left: 22px; padding-right: 22px; }.how-section::after { display: none; }.how-section .feature-grid { margin-top: 30px; }.mission-section { gap: 30px; }.mission-art { min-height: 240px; }.impact-cta { padding: 90px 22px 118px; }.impact-cta::before { letter-spacing: .5rem; } }

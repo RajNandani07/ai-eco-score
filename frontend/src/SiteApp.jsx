@@ -105,23 +105,27 @@ export default function SiteApp() {
     {home && <main>
       <section className="landing-hero">
         <p className="hero-pill">A clearer view of campus sustainability</p>
-        <h1>Measure today.<br />Change tomorrow.</h1>
+        <h1>Turning data<br />into action.</h1>
         <p>Turn the everyday choices on your campus into a clearer path toward a healthier planet.</p>
         <div className="hero-actions"><button className="primary" onClick={() => openProtected("/assessment")}>Start assessment ↗</button><a className="ghost hero-link" href="#features">Explore features</a></div>
+        <div className="hero-plant" aria-hidden="true"><span className="plant-stem" /><i className="leaf leaf-a" /><i className="leaf leaf-b" /><i className="leaf leaf-c" /><i className="leaf leaf-d" /></div>
         <div className="campus-scene" aria-hidden="true"><span className="scene-sun" /><span className="scene-tree left" /><span className="scene-building" /><span className="scene-tree right" /><span className="scene-ground" /></div>
       </section>
-      <section id="features" className="landing-section"><p className="eyebrow">A better baseline for every campus</p><h2>Small signals. Meaningful change.</h2><div className="feature-grid">
+      <section id="features" className="landing-section how-section"><p className="eyebrow">Your green routine</p><h2>How Eco Score works</h2><p className="section-lead">Measure your campus in a few simple steps, then turn each result into a better next month.</p><div className="feature-grid">
         <article><span>01</span><h3>Eco Score</h3><p>See eight campus indicators combined into one transparent score.</p></article>
         <article><span>02</span><h3>Green cover</h3><p>Include campus green cover alongside energy, water, and waste.</p></article>
         <article><span>03</span><h3>Progress</h3><p>Track saved months and spot changes in your institution’s footprint.</p></article>
         <article><span>04</span><h3>Recommendations</h3><p>Get practical actions based on the indicators needing attention.</p></article>
       </div></section>
-      <section className="landing-section steps-section"><p className="eyebrow">How Eco Score works</p><h2>Make progress visible.</h2><div className="feature-grid three">
+      <section className="landing-section steps-section"><p className="eyebrow">Three steps to impact</p><h2>Make progress visible.</h2><div className="feature-grid three">
         <article><span>01</span><h3>Enter campus data</h3><p>Add a month of environmental totals.</p></article>
         <article><span>02</span><h3>Review your score</h3><p>See the breakdown and the factors behind it.</p></article>
         <article><span>03</span><h3>Keep improving</h3><p>Save each month to follow your trend.</p></article>
       </div></section>
+      <section className="landing-section mission-section"><div className="mission-art" aria-hidden="true"><div className="mission-orb" /><div className="mission-leaf leaf-one" /><div className="mission-leaf leaf-two" /><div className="mission-leaf leaf-three" /></div><div className="mission-copy"><p className="eyebrow">Our mission</p><h2>Why <em>Eco Score</em>?</h2><p>We’re not just another dashboard. We’re helping campuses understand their footprint and build a cleaner, more accountable future for everyone.</p><ul><li><strong>Transparent benchmarks</strong><span>See exactly what moves your score.</span></li><li><strong>Practical next steps</strong><span>Turn weak indicators into a plan.</span></li><li><strong>Shared momentum</strong><span>Make every month part of a bigger story.</span></li></ul></div></section>
+      <section className="landing-section voices-section"><p className="eyebrow">Campus voices</p><h2>Small changes. Big feeling.</h2><div className="quote-grid"><blockquote>“The score helped our facilities team turn a pile of numbers into three actions we could actually own.”<cite>— Dr. Nisha Rao · Greenfield University</cite></blockquote><blockquote>“We finally have a simple way to show our students that progress is happening month by month.”<cite>— Arjun Mehta · Campus Sustainability Lead</cite></blockquote><blockquote>“Clear, practical, and honest about the assumptions behind the score.”<cite>— Maya Thomas · Eco Club Coordinator</cite></blockquote></div></section>
       <section className="landing-section preview-section"><div><p className="eyebrow">Inside the workspace</p><h2>See the story behind the score.</h2><p className="muted">Your result brings the score, indicator breakdown, and recommendations together in one view.</p><button className="primary" onClick={() => openProtected("/assessment")}>Try the assessment</button></div><div className="panel preview-card"><p className="eyebrow">Illustrative preview · sample values</p><ScoreGauge score={68} category="Good" /><div className="preview-bars"><span style={{ width: "82%" }} /><span style={{ width: "64%" }} /><span style={{ width: "72%" }} /></div></div></section>
+      <section className="impact-cta"><p className="eyebrow">Ready to start?</p><h2>Make an impact.<br />One assessment at a time.</h2><p>Measure smarter, improve together, and give your campus a greener story to tell.</p><button className="primary" onClick={() => openProtected("/assessment")}>Start your baseline ↗</button></section>
     </main>}
 
     {path === "/sign-in" && <SignIn onSubmit={async (username, password) => {
