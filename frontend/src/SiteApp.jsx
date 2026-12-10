@@ -124,10 +124,10 @@ export default function SiteApp() {
       </section>
       <svg className="hero-curve" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 42 C90 0 180 88 270 42 S450 0 540 42 S720 88 810 42 S990 0 1080 42 S1260 88 1440 42 V80 H0 Z" /></svg>
       <section id="features" className="landing-section how-section"><p className="eyebrow">Your green routine</p><h2>How Eco Score works</h2><p className="section-lead">Measure your campus in a few simple steps, then turn each result into a better next month.</p><div className="feature-grid">
-        <article><span>01</span><h3>Eco Score</h3><p>See eight campus indicators combined into one transparent score.</p></article>
-        <article><span>02</span><h3>Green cover</h3><p>Include campus green cover alongside energy, water, and waste.</p></article>
-        <article><span>03</span><h3>Progress</h3><p>Track saved months and spot changes in your institution’s footprint.</p></article>
-        <article><span>04</span><h3>Recommendations</h3><p>Get practical actions based on the indicators needing attention.</p></article>
+        <article><span>01</span><h3>Collect<br />campus data</h3><p>Add energy, water, waste, recycling, paper, and green-cover totals.</p></article>
+        <article><span>02</span><h3>Review<br />your score</h3><p>See the benchmark score, AI prediction, and the indicators behind it.</p></article>
+        <article><span>03</span><h3>Improve<br />month by month</h3><p>Use practical recommendations and history to keep your campus moving.</p></article>
+        <article><span>04</span><h3>Share<br />your impact</h3><p>Turn saved progress into a clearer sustainability story.</p></article>
       </div></section>
       <section className="landing-section steps-section"><p className="eyebrow">Three steps to impact</p><h2>Make progress visible.</h2><div className="feature-grid three">
         <article><span>01</span><h3>Enter campus data</h3><p>Add a month of environmental totals.</p></article>

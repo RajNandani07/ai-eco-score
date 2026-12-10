@@ -699,6 +699,8 @@ button.primary, button.ghost { transition: transform .2s ease, background .2s ea
 .how-section .feature-grid p { position: relative; max-width: 220px; }
 .how-section .feature-grid p, .quote-grid cite { margin-top: auto; }
 .mission-section { max-width: none; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(40px, 9vw, 130px); margin: 0; padding: 125px max(8%, 28px); background: #fffdf8; }
+.landing .steps-section { display: none; }
+.how-section .feature-grid h3 { line-height: .96; }
 .mission-art { min-height: 380px; position: relative; overflow: hidden; border-radius: 34px; background: radial-gradient(circle at 50% 45%, #cfe597 0 8%, transparent 9%), linear-gradient(145deg, #2f7754, #d0e3ad 65%, #a5c97b); box-shadow: var(--card-shadow); }
 .mission-orb { position: absolute; left: 25%; bottom: -80px; width: 380px; height: 380px; border-radius: 50%; background: #f1d695; opacity: .88; }
 .mission-leaf { position: absolute; width: 170px; height: 70px; border-radius: 100% 0 100% 0; background: linear-gradient(135deg, #e9ff6c, #2c893e); transform-origin: 0 50%; box-shadow: 0 10px 30px rgba(0,0,0,.17); }
