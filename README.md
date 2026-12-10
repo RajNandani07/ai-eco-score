@@ -5,7 +5,11 @@ Eco Score turns a campus's monthly energy, water, waste, recycling, paper, green
 > **ESC Project (BESK508)** · Department of Artificial Intelligence and Machine Learning · BMS Institute of Technology and Management, Bengaluru · AY 2026–27 · Section AIML-D
 > Team: Aditya Banerjee, Ayush Saklani, Madhuri Jena, Raj Nandani · Guide: Dr. KANTHARAJU V
 
-The score uses **prototype benchmarks**, not an official environmental certification. See [scoring and database details](docs/scoring-and-database.md) and the [methodology](docs/methodology.md).
+Raw assessments and CSV imports predict Eco Score with **XGBoost trained on the supplied 600-college synthetic dataset**, following the [Colab notebook](https://colab.research.google.com/drive/1ldkvmBZKHwb07KueubyFpdzjsU2cXo0_). The model uses nine raw features, excluding all intermediate score columns. Indicator breakdowns still use prototype benchmarks for recommendations; they do not sum to the predicted score. Quick mode remains a weighted indicator calculation. See [scoring and database details](docs/scoring-and-database.md) and the [methodology](docs/methodology.md).
+
+The dataset is in `backend/datasets/`, and the trained native JSON model and validation metrics are in `backend/models/`. The backend loads the model once at startup, with no training or Colab connection needed for requests. To retrain after updating the dataset, run `python -m scripts.train_model` from `backend/`, then restart the backend. The notebook's stratified 80/20 split and XGBoost settings are reproduced; the held-out MAE is about **0.85 score points**, with **R² 0.993** on synthetic data.
+
+Monthly electricity, waste, paper, and carbon per occupant are multiplied by 12 to match annual training features; daily water uses the actual days in the month. Occupant count represents the notebook's student-count feature. This assumes the submitted month represents the year. The model has not been validated on real campuses. Existing saved scores retain their original method until reassessed.
 
 ## What is available
 

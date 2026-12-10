@@ -42,11 +42,13 @@ def test_assess_returns_full_result_and_saves(client):
     assert data["saved"] is True and data["id"] is not None
     assert len(data["indicators"]) == 8
     assert data["carbon_estimated"] is True
-    total = sum(i["contribution"] for i in data["indicators"])
-    assert abs(total - data["eco_score"]) < 0.5  # rounding only
+    assert data["scoring_method"] == "xgboost-v1-synthetic"
+    assert all(i["contribution"] is None for i in data["indicators"])
     loaded = client.get(f"/api/assessments/{data['id']}")
     assert loaded.status_code == 200
     assert loaded.json()["eco_score"] == data["eco_score"]
+    assert loaded.json()["scoring_method"] == data["scoring_method"]
+    assert loaded.json()["indicators"] == data["indicators"]
 
 
 def test_demo_session_protects_assessments(client):
@@ -106,6 +108,15 @@ def test_csv_upload_saves_assessments_for_history(client):
         "2026-03",
     ]
     assert history["forecast"] is not None
+    from app.ml_scoring import campus_features, predict_eco_score
+    from app.schemas import RawAssessment
+    from app.scoring import derive_metrics
+
+    first_raw = RawAssessment(**raw_payload())
+    expected = predict_eco_score(campus_features(first_raw, derive_metrics(first_raw)[0]))
+    assert history["records"][0]["eco_score"] == expected
+    saved = client.get(f"/api/assessments/{history['records'][0]['id']}").json()
+    assert saved["scoring_method"] == "xgboost-v1-synthetic"
 
 
 def test_csv_upload_rejects_invalid_rows_without_saving(client):

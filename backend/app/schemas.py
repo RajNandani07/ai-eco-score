@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .config import INDICATOR_KEYS
 
@@ -22,6 +22,8 @@ def _check_weights(weights: Optional[dict[str, float]]) -> Optional[dict[str, fl
 
 class RawAssessment(BaseModel):
     """Monthly raw totals for one institution (or department / block)."""
+
+    model_config = ConfigDict(allow_inf_nan=False)
 
     institution: str = Field(min_length=1, max_length=120)
     period: str = Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$", description="YYYY-MM")
@@ -57,6 +59,8 @@ class RawAssessment(BaseModel):
 
     @model_validator(mode="after")
     def _consistency(self):
+        if self.weights is not None:
+            raise ValueError("Custom weights apply only to quick scores; raw assessments use the trained model")
         if self.renewable_kwh > self.electricity_kwh:
             raise ValueError("renewable_kwh cannot exceed electricity_kwh")
         if self.recycled_kg > self.waste_kg:
@@ -91,7 +95,7 @@ class IndicatorResult(BaseModel):
     value: Optional[float] = None
     score: float
     weight: float
-    contribution: float
+    contribution: Optional[float] = None
 
 
 class Recommendation(BaseModel):
@@ -120,6 +124,7 @@ class Anomaly(BaseModel):
 
 
 class ScoreResponse(BaseModel):
+    scoring_method: str = "weighted-indicators"
     id: Optional[int] = None
     institution: Optional[str] = None
     period: Optional[str] = None

@@ -6,6 +6,7 @@ from . import db
 from .anomaly import detect_anomalies, multivariate_anomaly
 from .config import INDICATOR_KEYS, INDICATOR_MAP
 from .forecast import forecast_scores
+from .ml_scoring import MODEL_VERSION, campus_features, predict_eco_score
 from .recommendations import build_recommendations, build_strengths
 from .schemas import QuickScoreRequest, RawAssessment
 from .scoring import (
@@ -18,7 +19,8 @@ from .scoring import (
 
 
 def _indicator_rows(
-    scores: dict[str, float], weights: dict[str, float], metrics: dict[str, float] | None
+    scores: dict[str, float], weights: dict[str, float], metrics: dict[str, float] | None,
+    *, model_scored: bool = False,
 ) -> list[dict]:
     rows = []
     for key in INDICATOR_KEYS:
@@ -32,7 +34,7 @@ def _indicator_rows(
                 "value": round(metrics[key], 2) if metrics else None,
                 "score": round(scores[key], 1),
                 "weight": round(weights[key], 4),
-                "contribution": round(weights[key] * scores[key], 2),
+                "contribution": None if model_scored else round(weights[key] * scores[key], 2),
             }
         )
     return rows
@@ -43,7 +45,7 @@ def assess_raw(raw: RawAssessment) -> dict:
     metrics, carbon_estimated = derive_metrics(raw)
     scores = score_metrics(metrics)
     weights = resolve_weights(raw.weights)
-    eco_score = compute_eco_score(scores, weights)
+    eco_score = predict_eco_score(campus_features(raw, metrics))
     category = categorize(eco_score)
 
     baseline = db.history_metrics(raw.institution, exclude_period=raw.period)
@@ -51,8 +53,9 @@ def assess_raw(raw: RawAssessment) -> dict:
         "institution": raw.institution,
         "period": raw.period,
         "eco_score": eco_score,
+        "scoring_method": MODEL_VERSION,
         "category": category,
-        "indicators": _indicator_rows(scores, weights, metrics),
+        "indicators": _indicator_rows(scores, weights, metrics, model_scored=True),
         "recommendations": build_recommendations(scores, weights),
         "strengths": build_strengths(scores),
         "anomalies": detect_anomalies(baseline, metrics),
@@ -65,7 +68,7 @@ def assess_raw(raw: RawAssessment) -> dict:
         result["id"] = db.upsert_assessment(
             institution=raw.institution,
             period=raw.period,
-            raw=raw.model_dump(exclude={"save"}),
+            raw={**raw.model_dump(exclude={"save"}), "scoring_method": MODEL_VERSION},
             metrics=metrics,
             scores=scores,
             eco_score=eco_score,
@@ -108,6 +111,7 @@ def get_assessment_result(assessment_id: int) -> dict | None:
     if record is None:
         return None
     scores = record["scores"]
+    scoring_method = record["raw"].get("scoring_method", "weighted-indicators")
     weights = resolve_weights(record["raw"].get("weights"))
     baseline = db.history_metrics(record["institution"], exclude_period=record["period"])
     return {
@@ -115,8 +119,9 @@ def get_assessment_result(assessment_id: int) -> dict | None:
         "institution": record["institution"],
         "period": record["period"],
         "eco_score": record["eco_score"],
+        "scoring_method": scoring_method,
         "category": record["category"],
-        "indicators": _indicator_rows(scores, weights, record["metrics"]),
+        "indicators": _indicator_rows(scores, weights, record["metrics"], model_scored=scoring_method != "weighted-indicators"),
         "recommendations": build_recommendations(scores, weights),
         "strengths": build_strengths(scores),
         "anomalies": detect_anomalies(baseline, record["metrics"]),

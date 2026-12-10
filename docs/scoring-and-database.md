@@ -80,7 +80,24 @@ landfilled waste. They can be configured using `ECO_GRID_EMISSION_FACTOR` and
 `ECO_LANDFILL_EMISSION_FACTOR`. The estimate covers only these sources; it is not a complete
 greenhouse-gas inventory.
 
-## 3. Indicator scores and total Eco Score
+## 3. Model prediction and indicator scores
+
+For raw assessments (including CSV imports), the total Eco Score is predicted by the native
+XGBoost model in `backend/models/xgb_ecoscore_regressor.json`. Training reproduces the supplied
+[Colab notebook](https://colab.research.google.com/drive/1ldkvmBZKHwb07KueubyFpdzjsU2cXo0_)
+using the bundled synthetic dataset and its stratified 80/20 split. Run
+`python -m scripts.train_model` from `backend/` to retrain, then restart the backend.
+
+The nine features are occupant count (mapped to students), annual electricity per occupant,
+renewable share, daily water per occupant, annual waste per occupant, recycling rate,
+annual paper per occupant, green cover, and annual carbon per occupant. Monthly per-occupant
+totals are annualised by multiplying by 12; daily water uses actual calendar days. This assumes
+a representative month. No score columns are passed into the model. Predictions are clamped
+to 0–100 and rounded to one decimal place; categories follow the rounded score.
+
+Indicator scores below still guide recommendations, independently of the total model prediction.
+Their API `contribution` values are null for model assessments, since they are not model
+attributions. Recommendation priority is a benchmark proxy, not a predicted model-score gain.
 
 Each metric is scaled to a 0–100 indicator score using a linear mapping:
 
@@ -104,16 +121,17 @@ worse than the worst benchmark are floored at zero.
 | Green cover | Higher is better | 33% | 0% | 10% |
 | Carbon footprint | Lower is better | 5 kg CO₂e/person/month | 40 kg CO₂e/person/month | 15% |
 
-The weighted result is:
+For quick-score mode only, the weighted result is:
 
 ```text
 Eco Score = round(Σ(weight_i × indicator_score_i), 1)
 ```
 
-The configured default weights add to 100%. If custom weights are provided for a raw or quick
+The configured default weights add to 100%. If custom weights are provided for a quick
 assessment, supplied indicator weights replace the corresponding defaults; omitted indicators
 keep their defaults. The full set is then divided by its sum so the effective weights add to 1.
 Negative weights and unknown indicator names are rejected.
+Raw assessments reject custom weights because these do not control the trained model.
 
 The displayed category is assigned from the rounded Eco Score:
 
@@ -133,10 +151,10 @@ saved to assessment history by the current application.
 ## 4. What is saved
 
 When a raw assessment has `save: true` (the default), the service computes derived metrics,
-indicator scores, weighted Eco Score, and category, then saves a record containing:
+indicator scores, model-predicted Eco Score, and category, then saves a record containing:
 
 - institution and month;
-- the original raw input values (JSON);
+- the original raw input values and `scoring_method` model version (JSON);
 - derived per-person metrics (JSON);
 - the eight normalized indicator scores (JSON);
 - total Eco Score and category;
@@ -144,6 +162,8 @@ indicator scores, weighted Eco Score, and category, then saves a record containi
 
 The total Eco Score is stored as a numeric value rounded to one decimal place. Indicator scores
 and the values needed for analysis are retained in the `scores` and `metrics` JSON fields.
+Legacy records without a stored method are returned as `weighted-indicators`; stored totals
+are not recomputed on read. Reassessing a month replaces it with a model-scored result.
 
 The database enforces one record per institution and month with a unique constraint on
 `(institution, period)`. Saving a second assessment for that same pair is an **upsert**: it

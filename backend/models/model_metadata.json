@@ -1,0 +1,23 @@
+{
+  "model_version": "xgboost-v1-synthetic",
+  "notebook": "https://colab.research.google.com/drive/1ldkvmBZKHwb07KueubyFpdzjsU2cXo0_",
+  "dataset": "synthetic_college_ecoscore_dataset.csv",
+  "dataset_sha256": "89d1e600045632ac85f15494910ce3a5c7fddeb3d0f159a3c2ac13880f110183",
+  "xgboost_version": "3.4.1",
+  "features": [
+    "students",
+    "energy_kwh_per_student_yr",
+    "renewable_share_pct",
+    "water_litres_per_student_day",
+    "waste_kg_per_student_yr",
+    "recycling_rate_pct",
+    "paper_sheets_per_student_yr",
+    "green_cover_pct",
+    "carbon_kgco2e_per_student_yr"
+  ],
+  "training_rows": 480,
+  "test_rows": 120,
+  "test_r2": 0.9926833105136864,
+  "test_mae": 0.8488223965962729,
+  "monthly_conversion": "Monthly per-occupant totals multiplied by 12; water uses actual days in month. Occupants represent the students feature."
+}

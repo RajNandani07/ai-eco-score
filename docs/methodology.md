@@ -55,6 +55,23 @@ rounded engineering judgements.
 
 ## 3. Eco Score
 
+Raw assessments and CSV imports use the XGBoost regressor in `backend/models/`, trained by
+`python -m scripts.train_model` on `backend/datasets/synthetic_college_ecoscore_dataset.csv`.
+The feature order, source notebook, dataset checksum, training library version, and held-out
+metrics are recorded in `backend/models/model_metadata.json`. Training follows the notebook's
+stratified 80/20 split (seed 42), with 480 training rows and 120 held-out rows. Only the nine raw
+campus features are used; intermediate scores and the level label are excluded from model inputs.
+
+Monthly electricity, waste, paper, and carbon per occupant are multiplied by 12. Water is
+converted to litres per occupant per actual calendar day. Renewable share, recycling rate,
+and green cover remain percentages. The occupant count represents the notebook's `students`
+feature. Annualisation assumes this month is representative; students plus staff is an
+approximation to the training dataset's student population.
+
+The prediction is clamped to 0–100 and rounded to one decimal place. Categories below follow
+that rounded prediction. Indicator benchmarks remain useful for recommendations but are not
+model contributions. Raw assessments reject custom weights. Quick mode alone uses:
+
 ```
 Eco Score = sum( Wi x Si )     (weights renormalised to sum to 1)
 ```
@@ -66,7 +83,7 @@ Eco Score = sum( Wi x Si )     (weights renormalised to sum to 1)
 | 40 - 59.9 | Moderate |
 | 0 - 39.9 | Needs Improvement |
 
-Custom weights may be passed to the API; they are renormalised, so only their ratios matter.
+Custom weights may be passed to the quick-score API; they are renormalised, so only their ratios matter.
 
 ## 4. AI / machine-learning analysis
 
@@ -88,17 +105,20 @@ they do not judge whether performance is good or bad (the score does that).
 ## 5. Recommendations
 
 Indicators scoring below 60 get an action. Each is tagged `high` (< 40) or `medium` (< 60) and
-ranked by **potential gain** = `Wi x (100 - Si)`, the Eco Score points that would be won by
-lifting that indicator to 100. This ranks by real impact rather than just the lowest raw score.
+ranked by the benchmark priority proxy `Wi x (100 - Si)`. In quick mode this is the potential
+weighted-score gain from lifting the indicator to 100. It is not an estimate of the XGBoost
+score gain and is not displayed as predicted points for model assessments.
 The advice text is rule-based, not generated.
 
 ## 6. Known limitations
 
 * Benchmarks and weights are assumptions (see the note at the top).
+* The model learns synthetic labels and has not been validated against real campus outcomes.
+* Historical assessments keep their saved scores and method; reassess a month to use the model.
 * Occupant count is a single headcount; part-time use, hostels and day-scholar patterns are not
   modelled.
 * Anomaly detection and forecasting need several months of saved data to activate.
-* There is no authentication; the SQLite database is intended for a single-user prototype.
+* Demo authentication uses one shared account rather than separate institution accounts.
 * The synopsis mentions an optional sensor / IoT interface and department-level comparison.
   Departments or blocks can be assessed today by entering each as its own "institution" name, but
   there is no live sensor integration.

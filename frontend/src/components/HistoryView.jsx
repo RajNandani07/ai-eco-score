@@ -4,7 +4,6 @@ import {
   Legend,
   Line,
   LineChart,
-  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -144,18 +143,16 @@ export default function HistoryView({ refreshKey }) {
 
       <div className="chart-box history-chart" role="img" aria-label="Eco Score over time">
         <ResponsiveContainer width="100%" height={320}>
-          <LineChart data={chartData} margin={{ left: 0, right: 16, top: 8 }}>
-            <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
-            <XAxis dataKey="period" tick={{ fill: "var(--muted)", fontSize: 12 }} />
-            <YAxis domain={[0, 100]} tick={{ fill: "var(--muted)", fontSize: 12 }} />
-            {[40, 60, 80].map((y) => (
-              <ReferenceLine key={y} y={y} stroke="var(--border)" />
-            ))}
+          <LineChart data={chartData} margin={{ left: 0, right: 20, top: 16, bottom: 4 }}>
+            <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 5" />
+            <XAxis dataKey="period" axisLine={false} tickLine={false} tickMargin={12} tick={{ fill: "var(--muted)", fontSize: 12 }} />
+            <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tickMargin={10} tick={{ fill: "var(--muted)", fontSize: 12 }} />
             <Tooltip
               contentStyle={{
                 background: "var(--surface)",
                 border: "1px solid var(--border)",
-                borderRadius: 8,
+                borderRadius: 10,
+                boxShadow: "0 8px 24px rgba(23, 38, 28, 0.1)",
               }}
             />
             <Legend />
@@ -164,8 +161,9 @@ export default function HistoryView({ refreshKey }) {
               dataKey="actual"
               name="Eco Score"
               stroke="var(--accent)"
-              strokeWidth={2.5}
-              dot={{ r: 3 }}
+              strokeWidth={3.5}
+              dot={{ r: 4, fill: "var(--surface)", strokeWidth: 2.5 }}
+              activeDot={{ r: 6, stroke: "var(--surface)", strokeWidth: 2 }}
               connectNulls
             />
             <Line
@@ -173,9 +171,9 @@ export default function HistoryView({ refreshKey }) {
               dataKey="projected"
               name="Projected"
               stroke="var(--accent)"
-              strokeWidth={2}
+              strokeWidth={2.5}
               strokeDasharray="6 5"
-              dot={{ r: 3, fill: "var(--surface)" }}
+              dot={{ r: 4, fill: "var(--surface)", strokeWidth: 2 }}
               connectNulls
             />
           </LineChart>

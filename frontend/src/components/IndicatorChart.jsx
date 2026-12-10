@@ -16,6 +16,7 @@ function fmt(value) {
 
 export default function IndicatorChart({ indicators }) {
   const data = indicators.map((i) => ({ ...i, name: i.label }));
+  const weighted = indicators.every((i) => i.contribution != null);
   return (
     <div>
       <div className="chart-box" role="img" aria-label="Indicator scores out of 100">
@@ -53,8 +54,8 @@ export default function IndicatorChart({ indicators }) {
               <th>Indicator</th>
               <th className="num">Measured</th>
               <th className="num">Score</th>
-              <th className="num">Weight</th>
-              <th className="num">Points</th>
+              {weighted && <th className="num">Weight</th>}
+              {weighted && <th className="num">Points</th>}
             </tr>
           </thead>
           <tbody>
@@ -65,8 +66,8 @@ export default function IndicatorChart({ indicators }) {
                   {fmt(i.value)} <span className="unit">{i.value != null ? i.unit : ""}</span>
                 </td>
                 <td className="num">{i.score.toFixed(1)}</td>
-                <td className="num">{Math.round(i.weight * 100)}%</td>
-                <td className="num">{i.contribution.toFixed(1)}</td>
+                {weighted && <td className="num">{Math.round(i.weight * 100)}%</td>}
+                {weighted && <td className="num">{i.contribution.toFixed(1)}</td>}
               </tr>
             ))}
           </tbody>

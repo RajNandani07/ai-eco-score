@@ -13,6 +13,7 @@ from pydantic import BaseModel
 from pydantic import ValidationError
 
 from . import auth, config, db, service
+from .ml_scoring import MODEL_VERSION, load_model
 from .schemas import (
     HistoryResponse,
     QuickScoreRequest,
@@ -39,6 +40,7 @@ MAX_CSV_ROWS = 1000
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    load_model()
     db.init_db()
     yield
 
@@ -125,8 +127,10 @@ def get_config() -> dict:
             for i in config.INDICATORS
         ],
         "categories": [{"min_score": m, "label": l} for m, l in config.CATEGORIES],
-        "note": "Benchmarks and weights are prototype assumptions, not an "
-        "official certification standard.",
+        "scoring_method": MODEL_VERSION,
+        "note": "Raw assessments use XGBoost trained on the synthetic college dataset. "
+        "Indicator benchmarks and quick-score weights are prototype assumptions; "
+        "indicator points do not add up to the model prediction.",
     }
 
 

@@ -1,6 +1,7 @@
 /** Anomalies, recommendations and strengths for one assessment. */
 export default function Insights({ result }) {
   const { recommendations, strengths, anomalies, multivariate_anomaly, carbon_estimated } = result;
+  const modelScored = result.scoring_method?.startsWith("xgboost-");
 
   return (
     <div className="insights">
@@ -36,6 +37,7 @@ export default function Insights({ result }) {
 
       <section aria-labelledby="h-rec">
         <h3 id="h-rec">Recommendations</h3>
+        {modelScored && <p className="muted small">Actions follow the indicator benchmarks. Their priority does not measure a predicted increase in the model’s Eco Score.</p>}
         {recommendations.length === 0 ? (
           <p className="muted">No weak indicators — every indicator scores 60 or above. Keep it up.</p>
         ) : (
@@ -45,7 +47,7 @@ export default function Insights({ result }) {
                 <div className="card-head">
                   <strong>{r.label}</strong>
                   <span className={`chip chip-${r.priority}`}>{r.priority} priority</span>
-                  <span className="chip chip-gain">+{r.potential_gain} pts possible</span>
+                  {!modelScored && <span className="chip chip-gain">+{r.potential_gain} pts possible</span>}
                 </div>
                 <p>{r.message}</p>
                 <small className="muted">Current indicator score: {r.score} / 100</small>
