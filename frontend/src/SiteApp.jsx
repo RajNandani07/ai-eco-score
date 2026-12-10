@@ -122,6 +122,7 @@ export default function SiteApp() {
         <div className="hero-photo" aria-hidden="true" />
         <div className="campus-scene" aria-hidden="true"><span className="scene-sun" /><span className="scene-tree left" /><span className="scene-building" /><span className="scene-tree right" /><span className="scene-ground" /></div>
       </section>
+      <svg className="hero-curve" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 42 C90 0 180 88 270 42 S450 0 540 42 S720 88 810 42 S990 0 1080 42 S1260 88 1440 42 V80 H0 Z" /></svg>
       <section id="features" className="landing-section how-section"><p className="eyebrow">Your green routine</p><h2>How Eco Score works</h2><p className="section-lead">Measure your campus in a few simple steps, then turn each result into a better next month.</p><div className="feature-grid">
         <article><span>01</span><h3>Eco Score</h3><p>See eight campus indicators combined into one transparent score.</p></article>
         <article><span>02</span><h3>Green cover</h3><p>Include campus green cover alongside energy, water, and waste.</p></article>
