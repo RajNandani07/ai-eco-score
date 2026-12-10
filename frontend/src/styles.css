@@ -770,6 +770,7 @@ button.primary, button.ghost { transition: transform .2s ease, background .2s ea
   .landing .site-header { top: 34px; left: clamp(28px, 6vw, 96px); right: clamp(28px, 6vw, 96px); display: grid; grid-template-columns: minmax(210px, auto) minmax(0, 1fr) auto; gap: clamp(14px, 2vw, 34px); align-items: center; }
   .landing .site-header nav { min-width: 0; justify-content: center; gap: clamp(1px, .35vw, 7px); }
   .landing .site-header nav button { padding-left: clamp(8px, .8vw, 13px); padding-right: clamp(8px, .8vw, 13px); white-space: nowrap; }
+  .mission-copy h2 { white-space: nowrap; font-size: clamp(2.8rem, 4.5vw, 5rem); letter-spacing: -.07em; }
 }
 @media (max-width: 860px) {
   .landing .site-header {
