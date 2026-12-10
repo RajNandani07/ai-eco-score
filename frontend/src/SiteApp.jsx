@@ -95,7 +95,7 @@ export default function SiteApp() {
   const results = path.startsWith("/results/");
   return <div className={`app ${home ? "landing" : "workspace"}`}>
     <header className="site-header">
-      <button className="wordmark" onClick={() => navigate("/")} aria-label="Eco Score home">✳ Eco Score</button>
+      <button className="wordmark" onClick={() => navigate("/")} aria-label="Eco Score home"><span className="logo-sapling" aria-hidden="true">🌱</span> Eco Score</button>
       <nav aria-label="Main navigation">
         {home ? <>
           <button onClick={() => navigate("/")}>Home</button>
