@@ -6,6 +6,7 @@ import HistoryView from "./components/HistoryView.jsx";
 import IndicatorChart from "./components/IndicatorChart.jsx";
 import Insights from "./components/Insights.jsx";
 import ScoreGauge from "./components/ScoreGauge.jsx";
+import HomeLanding from "./HomeLanding.jsx";
 
 function useRoute() {
   const [path, setPath] = useState(location.pathname);
@@ -31,7 +32,6 @@ export default function SiteApp() {
   const [error, setError] = useState("");
   const [historyKey, setHistoryKey] = useState(0);
   const [destination, setDestination] = useState("/assessment");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     getSession().then(setUser).catch(() => setUser(null));
@@ -68,9 +68,6 @@ export default function SiteApp() {
     if (user) navigate(next);
     else { setDestination(next); navigate("/sign-in"); }
   }
-  function scrollToSection(id) {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
   async function run(call, payload) {
     if (busy) return;
     setBusy(true);
@@ -96,51 +93,18 @@ export default function SiteApp() {
   const results = path.startsWith("/results/");
   return <div className={`app ${home ? "landing" : "workspace"}`}>
     <header className="site-header">
-      <button className="wordmark" onClick={() => navigate("/")} aria-label="Eco Score home"><span className="logo-sapling" aria-hidden="true">🌱</span> Eco Score</button>
-      {home && <button className="mobile-menu-toggle" type="button" aria-expanded={mobileMenuOpen} aria-controls="main-navigation" onClick={() => setMobileMenuOpen((open) => !open)}>Menu</button>}
-      <nav id="main-navigation" className={mobileMenuOpen ? "mobile-menu-open" : ""} aria-label="Main navigation">
-        {home ? <>
-          <button onClick={() => { setMobileMenuOpen(false); navigate("/"); }}>Home</button>
-          <button onClick={() => { setMobileMenuOpen(false); scrollToSection("features"); }}>How It Works</button>
-          <button onClick={() => { setMobileMenuOpen(false); scrollToSection("impact"); }}>Rewards</button>
-          <button onClick={() => { setMobileMenuOpen(false); scrollToSection("mission"); }}>Impact</button>
-          <button onClick={() => { setMobileMenuOpen(false); scrollToSection("mission"); }}>About</button>
-          <button onClick={() => { setMobileMenuOpen(false); openProtected("/sign-in"); }}>Sign Up</button>
-        </> : <>
-          {user && <button onClick={() => navigate("/assessment")}>Assessment</button>}
-          {user && <button onClick={() => navigate("/upload/csv")}>CSV import</button>}
-          {user && <button onClick={() => navigate("/dashboard")}>Progress</button>}
-        </>}
+      <button className="wordmark" onClick={() => navigate("/")} aria-label="Eco Score home">✳ Eco Score</button>
+      <nav aria-label="Main navigation">
+        {home ? <><a href="#features">Overview</a><a href="#capabilities">How it works</a><a href="#impact">Impact</a></> : <button onClick={() => navigate("/")}>Home</button>}
+        {user && <button onClick={() => navigate("/assessment")}>Assessment</button>}
+        {user && <button onClick={() => navigate("/upload/csv")}>CSV import</button>}
+        {user && <button onClick={() => navigate("/dashboard")}>Progress</button>}
       </nav>
-      {user ? <button className="nav-cta" onClick={signOut}>Sign out</button> : <button className="nav-cta" onClick={() => openProtected("/assessment")}>{home ? "Join now" : "Get started"}</button>}
+      {user ? <button className="nav-cta" onClick={signOut}>Sign out</button> : <button className="nav-cta" onClick={() => openProtected("/assessment")}>Get started</button>}
     </header>
 
-    {home && <main>
-      <section className="landing-hero">
-        <p className="hero-pill">A clearer view of campus sustainability</p>
-        <h1>Turning data<br />into action.</h1>
-        <p>Turn the everyday choices on your campus into a clearer path toward a healthier planet.</p>
-        <div className="hero-actions"><button className="primary" onClick={() => openProtected("/assessment")}>Start assessment ↗</button><a className="ghost hero-link" href="#features">Explore features</a></div>
-        <div className="hero-photo" aria-hidden="true" />
-        <div className="campus-scene" aria-hidden="true"><span className="scene-sun" /><span className="scene-tree left" /><span className="scene-building" /><span className="scene-tree right" /><span className="scene-ground" /></div>
-      </section>
-      <svg className="hero-curve" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 42 C90 0 180 88 270 42 S450 0 540 42 S720 88 810 42 S990 0 1080 42 S1260 88 1440 42 V80 H0 Z" /></svg>
-      <section id="features" className="landing-section how-section"><p className="eyebrow">Your green routine</p><h2>How Eco Score works</h2><p className="section-lead">Measure your campus in a few simple steps, then turn each result into a better next month.</p><div className="feature-grid">
-        <article><span>01</span><h3>Collect<br />campus data</h3><p>Add energy, water, waste, recycling, paper, and green-cover totals.</p></article>
-        <article><span>02</span><h3>Review<br />your score</h3><p>See the benchmark score, AI prediction, and the indicators behind it.</p></article>
-        <article><span>03</span><h3>Improve<br />month by month</h3><p>Use practical recommendations and history to keep your campus moving.</p></article>
-        <article><span>04</span><h3>Share<br />your impact</h3><p>Turn saved progress into a clearer sustainability story.</p></article>
-      </div></section>
-      <section className="landing-section steps-section"><p className="eyebrow">Three steps to impact</p><h2>Make progress visible.</h2><div className="feature-grid three">
-        <article><span>01</span><h3>Enter campus data</h3><p>Add a month of environmental totals.</p></article>
-        <article><span>02</span><h3>Review your score</h3><p>See the breakdown and the factors behind it.</p></article>
-        <article><span>03</span><h3>Keep improving</h3><p>Save each month to follow your trend.</p></article>
-      </div></section>
-      <section id="mission" className="landing-section mission-section"><div className="mission-art" aria-hidden="true"><div className="mission-orb" /><div className="mission-leaf leaf-one" /><div className="mission-leaf leaf-two" /><div className="mission-leaf leaf-three" /></div><div className="mission-copy"><p className="eyebrow">Our mission</p><h2>Why <em>Eco Score</em>?</h2><p>We’re not just another dashboard. We’re helping campuses understand their footprint and build a cleaner, more accountable future for everyone.</p><ul><li><strong>Transparent benchmarks</strong><span>See exactly what moves your score.</span></li><li><strong>Practical next steps</strong><span>Turn weak indicators into a plan.</span></li><li><strong>Shared momentum</strong><span>Make every month part of a bigger story.</span></li></ul></div></section>
-      <section className="landing-section voices-section"><p className="eyebrow">Campus voices</p><h2>Small changes. Big feeling.</h2><div className="quote-grid"><blockquote>“The score helped our facilities team turn a pile of numbers into three actions we could actually own.”<cite>— Dr. Nisha Rao · Greenfield University</cite></blockquote><blockquote>“We finally have a simple way to show our students that progress is happening month by month.”<cite>— Arjun Mehta · Campus Sustainability Lead</cite></blockquote><blockquote>“Clear, practical, and honest about the assumptions behind the score.”<cite>— Maya Thomas · Eco Club Coordinator</cite></blockquote></div></section>
-      <section className="landing-section preview-section"><div><p className="eyebrow">Inside the workspace</p><h2>See the story behind the score.</h2><p className="muted">Your result brings the score, indicator breakdown, and recommendations together in one view.</p><button className="primary" onClick={() => openProtected("/assessment")}>Try the assessment</button></div><div className="panel preview-card"><p className="eyebrow">Illustrative preview · sample values</p><ScoreGauge score={68} category="Good" /><div className="preview-bars"><span style={{ width: "82%" }} /><span style={{ width: "64%" }} /><span style={{ width: "72%" }} /></div></div></section>
-      <section id="impact" className="impact-cta"><p className="eyebrow">Ready to start?</p><h2>Make an impact.<br />One assessment at a time.</h2><p>Measure smarter, improve together, and give your campus a greener story to tell.</p><button className="primary" onClick={() => openProtected("/assessment")}>Start your baseline ↗</button></section>
-    </main>}
+    {home && <HomeLanding onStart={() => openProtected("/assessment")} />}
+
     {path === "/sign-in" && <SignIn onSubmit={async (username, password) => {
       const session = await login(username, password);
       setUser(session);
